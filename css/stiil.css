@@ -1,0 +1,187 @@
+/* Droonilabor – kujundus. Üks hele teema, süsteemi kirjatüübid, ei ühtegi välist faili. */
+:root {
+  --taust: #f3f4f6;
+  --pind: #ffffff;
+  --joon: #dfe3e8;
+  --tekst: #191919;
+  --tekst2: #5f6672;
+  --toon: #1d5fd1;          /* nupud ja lingid */
+  --toon-hele: #e8f0fd;
+  --hea: #0d7a2b;
+  --hea-hele: #e3f4e7;
+  --hoiatus: #a35a00;
+  --hoiatus-hele: #fdf1dc;
+  --viga: #b3261e;
+  --viga-hele: #fbe9e7;
+  --naidik: #10151c;        /* mõõteriista ekraan */
+  --naidik-tekst: #7dffa6;
+  --sari-1: #257de0;        /* graafik: tootja */
+  --sari-2: #f47230;        /* graafik: oma mõõtmised */
+  --vork: #e9ecef;
+  --raadius: 10px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--taust); color: var(--tekst);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.1rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0.4em 0; }
+button, input, select { font: inherit; color: inherit; }
+.peida { display: none !important; }
+
+/* Päis ja sakid */
+.pais { background: var(--pind); border-bottom: 1px solid var(--joon); position: sticky; top: 0; z-index: 20; }
+.pais-sees { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.logo { font-weight: 700; font-size: 1.15rem; color: var(--tekst); text-decoration: none; letter-spacing: -0.01em; }
+.sakid { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.sakid a {
+  padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--tekst2);
+  font-weight: 600; font-size: 0.93rem; white-space: nowrap;
+}
+.sakid a:hover { background: var(--taust); color: var(--tekst); }
+.sakid a.aktiivne { background: var(--toon); color: #fff; }
+.stendinr { font-size: 0.9rem; color: var(--tekst2); display: flex; align-items: center; gap: 6px; }
+.stendinr input { width: 4.2em; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+.leht { display: none; }
+.leht.aktiivne { display: block; }
+.juhatus { color: var(--tekst2); max-width: 70ch; margin: 4px 0 16px; }
+
+.ruudustik { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); align-items: start; }
+.kaart { background: var(--pind); border: 1px solid var(--joon); border-radius: var(--raadius); padding: 16px; grid-column: span 12; min-width: 0; }
+.kaart > h2 { margin-bottom: 10px; }
+.kaart > h3 { margin: 14px 0 6px; color: var(--tekst2); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.78rem; }
+@media (min-width: 900px) {
+  .laius-4 { grid-column: span 4; } .laius-5 { grid-column: span 5; } .laius-6 { grid-column: span 6; }
+  .laius-7 { grid-column: span 7; } .laius-8 { grid-column: span 8; }
+}
+
+/* Vormiväljad */
+input[type="number"], input[type="text"], select {
+  border: 1px solid #b9c0ca; border-radius: 6px; padding: 5px 8px; background: #fff; min-height: 34px;
+}
+input[type="number"] { width: 6.5em; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, .gaasikang:focus-visible { outline: 3px solid #86b2f7; outline-offset: 1px; }
+input[type="range"] { width: 100%; accent-color: var(--toon); }
+.nupp {
+  border: 1px solid #b9c0ca; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; min-height: 34px; font-weight: 600;
+}
+.nupp:hover { background: var(--taust); }
+.nupp.pea { background: var(--toon); border-color: var(--toon); color: #fff; }
+.nupp.pea:hover { background: #174fb0; }
+.nupp.vaike { padding: 2px 8px; min-height: 28px; font-size: 0.88rem; }
+.nupp:disabled { opacity: 0.45; cursor: not-allowed; }
+.nupurida { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 0; }
+.valjad { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+.valjad label { color: var(--tekst2); font-size: 0.93rem; }
+.valjad .rida { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.yhik { color: var(--tekst2); }
+.markus { color: var(--tekst2); font-size: 0.88rem; }
+.silt-naidis { display: inline-block; background: var(--hoiatus-hele); color: var(--hoiatus); border-radius: 4px; padding: 0 6px; font-size: 0.78rem; font-weight: 700; }
+
+/* Mõõteriistade näidikud */
+.naidikud { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.naidik { background: var(--naidik); border-radius: 8px; padding: 8px 10px 9px; color: #9aa4b2; }
+.naidik .nimi { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; display: block; }
+.naidik .arv { font: 700 1.55rem/1.1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--naidik-tekst); font-variant-numeric: tabular-nums; }
+.naidik .yh { font-size: 0.85rem; margin-left: 4px; color: #9aa4b2; }
+.naidik.hoiatab .arv { color: #ffb347; }
+.naidik.ohus .arv { color: #ff7a70; }
+
+/* Olekumärgid */
+.mark { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 11px; font-weight: 600; font-size: 0.9rem; background: var(--taust); color: var(--tekst2); }
+.mark.hea { background: var(--hea-hele); color: var(--hea); }
+.mark.hoiatus { background: var(--hoiatus-hele); color: var(--hoiatus); }
+.mark.viga { background: var(--viga-hele); color: var(--viga); }
+.teade { border-radius: 8px; padding: 8px 12px; margin-top: 10px; font-size: 0.93rem; background: var(--toon-hele); }
+.teade.hoiatus { background: var(--hoiatus-hele); color: #6b3b00; }
+.teade.viga { background: var(--viga-hele); color: #7f1d17; }
+.teade.hea { background: var(--hea-hele); color: #0a5a20; }
+
+/* Kontrollitav vastus */
+.kontroll { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 10px 0; border-top: 1px solid var(--joon); }
+.kontroll:first-of-type { border-top: 0; }
+.kontroll .kysimus { font-weight: 600; }
+.kontroll .rida { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kontroll input { width: 7.5em; }
+.kontroll .tulemus { font-weight: 600; font-size: 0.93rem; }
+.kontroll.oige input { border-color: var(--hea); background: var(--hea-hele); }
+.kontroll.vale input { border-color: var(--viga); background: var(--viga-hele); }
+.kontroll.oige .tulemus { color: var(--hea); }
+.kontroll.vale .tulemus { color: var(--viga); }
+.kontroll .vihje { color: var(--tekst2); font-size: 0.9rem; }
+.opetaja { background: #fff3c4; color: #5c4400; border-radius: 4px; padding: 0 6px; font-size: 0.85rem; font-weight: 600; }
+
+/* Aku */
+.akusilt { border: 2px solid var(--tekst); border-radius: 8px; padding: 12px 14px; background: linear-gradient(135deg, #fff, #f4f6f9); }
+.akusilt .nimi { font-size: 0.82rem; color: var(--tekst2); }
+.akusilt .suur { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.akusilt .read { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 6px; font-weight: 600; }
+.akusilt .tundmatu { color: var(--tekst2); font-weight: 600; }
+#aku-joonis, #koormus-joonis, #stend-joonis, #lend-joonis, #tasakaal-joonis { width: 100%; height: auto; display: block; }
+.laetus-skaala { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--tekst2); }
+
+/* Tabelid */
+.tabel-kast { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--joon); text-align: right; white-space: nowrap; }
+th { font-size: 0.8rem; color: var(--tekst2); font-weight: 600; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+td.vasak, th.vasak { text-align: left; }
+td input[type="number"] { width: 5.6em; text-align: right; }
+td input[data-v="nimi"] { width: 100%; min-width: 13em; }
+td input.vastus { width: 5.4em; }
+td input.vastus.oige { border-color: var(--hea); background: var(--hea-hele); }
+td input.vastus.vale { border-color: var(--viga); background: var(--viga-hele); }
+tfoot td { font-weight: 700; border-bottom: 0; }
+.tyhi-rida td { color: var(--tekst2); text-align: left; white-space: normal; }
+
+/* Graafik */
+.graafik { position: relative; }
+.graafik svg { width: 100%; height: auto; display: block; }
+.graafik .pealkiri { font-weight: 700; font-size: 0.95rem; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--tekst2); margin: 2px 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; }
+.legend .joon { width: 18px; height: 2px; background: var(--sari-1); }
+.legend .tapp { width: 10px; height: 10px; border-radius: 50%; background: var(--sari-2); }
+.kohtspikker {
+  position: absolute; pointer-events: none; background: #191919; color: #fff; padding: 4px 8px; border-radius: 6px;
+  font-size: 0.82rem; white-space: nowrap; transform: translate(-50%, -130%); z-index: 5;
+}
+
+/* Gaasikang (püstine liugur) */
+.gaasikang { position: relative; width: 54px; height: 300px; background: #e5e8ec; border-radius: 27px; touch-action: none; cursor: ns-resize; border: 1px solid #cdd3da; }
+.gaasikang .tais { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#5b9cf0, #1d5fd1); border-radius: 0 0 27px 27px; }
+.gaasikang .nupp-k { position: absolute; left: -5px; right: -5px; height: 22px; background: #fff; border: 2px solid var(--toon); border-radius: 11px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.lend-rida { display: flex; gap: 14px; align-items: stretch; }
+.lend-rida .stseen { flex: 1; min-width: 0; }
+.lend-rida .kang-kast { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--tekst2); }
+kbd { background: #fff; border: 1px solid #b9c0ca; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 0.82rem; }
+
+/* Jalus */
+footer { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; color: var(--tekst2); font-size: 0.88rem; }
+footer details { background: var(--pind); border: 1px solid var(--joon); border-radius: var(--raadius); padding: 10px 14px; }
+footer summary { cursor: pointer; font-weight: 600; color: var(--tekst); }
+footer ul { margin: 8px 0 0; padding-left: 1.2em; }
+ol.sammud { margin: 6px 0 0; padding-left: 1.3em; }
+ol.sammud li { margin: 3px 0; }
+
+@media (max-width: 760px) {
+  .pais { position: static; }
+  .pais-sees { gap: 6px 12px; }
+  .logo { flex: 1; }
+  .sakid { order: 3; flex: 0 0 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+}
+@media (max-width: 560px) {
+  .valjad { grid-template-columns: 1fr; gap: 2px 0; }
+  .valjad label { margin-top: 6px; }
+  .gaasikang { height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

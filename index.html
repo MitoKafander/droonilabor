@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Droonilabor</title>
+<meta name="description" content="Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõustend, kaalumine, hõljumine ja raskuskese.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fd1'/%3E%3Cpath d='M5 12h22M16 12v9' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/stiil.css">
+</head>
+<body>
+
+<header class="pais">
+  <div class="pais-sees">
+    <a class="logo" href="#aku">Droonilabor</a>
+    <nav class="sakid" id="sakid" aria-label="Labori osad">
+      <a href="#aku">1 · Aku</a>
+      <a href="#stend">2 · Tõukejõustend</a>
+      <a href="#mass">3 · Kaalumine</a>
+      <a href="#lend">4 · Hõljumine</a>
+      <a href="#tasakaal">5 · Raskuskese</a>
+    </nav>
+    <label class="stendinr" title="0 = täpselt tootja andmed. Iga teise numbri mootor ja aku erinevad veidi, nagu päris elus.">
+      Stend nr <input id="stend-nr" type="number" min="0" max="99" step="1" value="0">
+    </label>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================== 1 · AKU ============================== -->
+<section id="aku" class="leht">
+  <h1>Aku</h1>
+  <p class="juhatus">Aku koosneb elementidest. Jadamisi ühendatud elementide pinged liituvad, rööbiti ühendatud elementide mahutavused liituvad. Pane aku kokku ja arvuta, mida sildilt välja lugeda saab.</p>
+
+  <div class="ruudustik">
+    <div class="kaart laius-7">
+      <h2>Aku ehitus</h2>
+      <div class="valjad">
+        <label for="aku-valik">Aku</label>
+        <div class="rida"><select id="aku-valik"></select></div>
+        <label for="aku-keemia">Keemia</label>
+        <div class="rida"><select id="aku-keemia">
+          <option value="lipo">LiPo (nimipinge 3,7 V elemendi kohta)</option>
+          <option value="lihv">LiHV (3,8 V)</option>
+          <option value="liion">Li-ion (3,7 V)</option>
+        </select></div>
+        <label for="aku-s">Jadamisi (S)</label>
+        <div class="rida"><input id="aku-s" type="number" min="1" max="6" step="1"> <span class="markus">elementi, pinged liituvad</span></div>
+        <label for="aku-p">Rööbiti (P)</label>
+        <div class="rida"><input id="aku-p" type="number" min="1" max="4" step="1"> <span class="markus">rida, mahutavused liituvad</span></div>
+        <label for="aku-mah">Ühe elemendi mahutavus</label>
+        <div class="rida"><input id="aku-mah" type="number" min="100" max="6000" step="10"> <span class="yhik">mAh</span></div>
+        <label for="aku-c">C-arv</label>
+        <div class="rida"><input id="aku-c" type="number" min="1" max="200" step="1" placeholder="loe sildilt"> <span class="markus" id="aku-c-markus"></span></div>
+      </div>
+
+      <svg id="aku-joonis" viewBox="0 0 640 250" role="img" aria-label="Aku elementide joonis"></svg>
+
+      <h3>Laetus: ühe elemendi pinge</h3>
+      <input id="aku-uel" type="range" min="2.5" max="4.35" step="0.01" aria-label="Ühe elemendi pinge">
+      <div class="laetus-skaala"><span id="aku-skaala-min"></span><span id="aku-skaala-hoiu"></span><span id="aku-skaala-max"></span></div>
+      <div class="naidikud" style="margin-top:10px">
+        <div class="naidik"><span class="nimi">Multimeeter: aku pinge</span><span class="arv" id="aku-u-kokku">–</span><span class="yh">V</span></div>
+        <div class="naidik"><span class="nimi">Ühe elemendi pinge</span><span class="arv" id="aku-u-el">–</span><span class="yh">V</span></div>
+      </div>
+      <p style="margin-top:10px"><span class="mark" id="aku-seis">–</span></p>
+    </div>
+
+    <div class="kaart laius-5">
+      <h2>Silt ja arvutused</h2>
+      <div class="akusilt" id="aku-silt"></div>
+      <p class="markus" style="margin-top:8px">Sildil on kaks lahtrit tühjad. Arvuta need ise ja kontrolli.</p>
+      <div id="aku-ylesanded"></div>
+      <div class="valjad" style="margin-top:6px">
+        <label for="aku-vool">Keskmine vool lennul</label>
+        <div class="rida"><input id="aku-vool" type="number" min="0.5" max="200" step="0.5"> <span class="yhik">A</span></div>
+      </div>
+      <div id="aku-ylesanne-aeg"></div>
+    </div>
+
+    <div class="kaart laius-7">
+      <h2>Aku koormuse all</h2>
+      <p class="markus">Aku sees on väike takistus. Mida suurem vool, seda rohkem pinget selle taha kaob: U = U₀ − I · R. Sellepärast langeb pinge kohe, kui gaasi annad.</p>
+      <svg id="koormus-joonis" viewBox="0 0 640 190" role="img" aria-label="Vooluring: aku sisetakistusega ja mootorid"></svg>
+      <label for="koormus-vool" class="markus">Vool, mida mootorid akust võtavad</label>
+      <input id="koormus-vool" type="range" min="0" max="100" step="1" value="0">
+      <div class="naidikud" style="margin-top:10px">
+        <div class="naidik"><span class="nimi">Ampermeeter</span><span class="arv" id="koormus-i">0</span><span class="yh">A</span></div>
+        <div class="naidik" id="koormus-u-kast"><span class="nimi">Voltmeeter aku klemmidel</span><span class="arv" id="koormus-u">–</span><span class="yh">V</span></div>
+      </div>
+      <div class="teade hoiatus peida" id="koormus-hoiatus"></div>
+    </div>
+
+    <div class="kaart laius-5">
+      <h2>Mõõda sisetakistus</h2>
+      <ol class="sammud">
+        <li>Kirjuta üles pinge, kui vool on 0 A.</li>
+        <li>Lükka vool suuremaks ja kirjuta pinge uuesti üles.</li>
+        <li>Arvuta: R = pinge muutus ÷ voolu muutus.</li>
+      </ol>
+      <div id="koormus-ylesanded"></div>
+    </div>
+
+    <div class="kaart">
+      <h2>Harjuta</h2>
+      <p class="markus">Juhuslikud ülesanded. Arvuta paberil või kalkulaatoriga ja kontrolli.</p>
+      <div id="harjuta"></div>
+      <div class="nupurida">
+        <button class="nupp" id="harjuta-uus" type="button">Järgmine ülesanne</button>
+        <span class="mark" id="harjuta-skoor">Õigeid: 0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================== 2 · TÕUKEJÕUSTEND ========================== -->
+<section id="stend" class="leht">
+  <h1>Tõukejõustend</h1>
+  <p class="juhatus">Mootor on kinnitatud kaalule. Anna gaasi, loe näidud ja kirjuta need protokolli. Võimsuse ja tõukejõu saagise arvutad ise.</p>
+
+  <div class="ruudustik">
+    <div class="kaart laius-5">
+      <h2>Stend</h2>
+      <svg id="stend-joonis" viewBox="0 -26 400 326" role="img" aria-label="Tõukejõustend mootori ja propelleriga"></svg>
+      <p class="markus" id="stend-kirjeldus">Mootor Pilotix 2807 1300KV · propeller 7035 (kolm laba) · toide 6S</p>
+      <p class="markus">Stendi number on lehe päises. Stend 0 näitab täpselt tootja andmeid, iga teise numbri mootor on veidi erinev.</p>
+      <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="stend-kate"> Kaitsekate on kinni ja keegi ei seisa propelleri tasapinnas</label>
+      <label for="stend-gaas" class="markus">Gaas: <strong id="stend-gaas-nr">0</strong> %</label>
+      <input id="stend-gaas" type="range" min="0" max="100" step="1" value="0" disabled>
+      <div class="nupurida">
+        <button class="nupp vaike" type="button" data-samm="-10">−10</button>
+        <button class="nupp vaike" type="button" data-samm="-1">−1</button>
+        <button class="nupp vaike" type="button" data-samm="1">+1</button>
+        <button class="nupp vaike" type="button" data-samm="10">+10</button>
+        <button class="nupp vaike" type="button" id="stend-seis">Seiska</button>
+      </div>
+    </div>
+
+    <div class="kaart laius-7">
+      <h2>Näidud</h2>
+      <div class="naidikud">
+        <div class="naidik"><span class="nimi">Kaal: tõukejõud</span><span class="arv" id="st-f">0</span><span class="yh">g</span></div>
+        <div class="naidik"><span class="nimi">Ampermeeter</span><span class="arv" id="st-i">0,00</span><span class="yh">A</span></div>
+        <div class="naidik"><span class="nimi">Voltmeeter</span><span class="arv" id="st-u">0,00</span><span class="yh">V</span></div>
+        <div class="naidik"><span class="nimi">Tahhomeeter</span><span class="arv" id="st-n">0</span><span class="yh">p/min</span></div>
+      </div>
+      <div class="teade hoiatus peida" id="stend-hinnang">Alla 20% gaasi tootja ei mõõtnud. Need näidud on hinnang.</div>
+      <div class="nupurida">
+        <button class="nupp pea" type="button" id="stend-kirjuta">Kirjuta näidud protokolli</button>
+        <span class="markus">Näidud kõiguvad veidi, nagu päris mõõteriistadel. Mõõda sama gaasi juures mitu korda.</span>
+      </div>
+      <div class="teade peida" id="stend-opetaja"></div>
+    </div>
+
+    <div class="kaart">
+      <h2>Mõõteprotokoll</h2>
+      <div class="tabel-kast">
+        <table id="protokoll">
+          <thead><tr>
+            <th>Nr</th><th>Stend</th><th>Gaas<br>%</th><th>Pinge U<br>V</th><th>Vool I<br>A</th><th>Tõukejõud F<br>g</th><th>Pöörded n<br>p/min</th>
+            <th>Võimsus P = U · I<br>W</th><th>Saagis F ÷ P<br>g/W</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="nupurida">
+        <button class="nupp" type="button" id="prot-kopeeri">Kopeeri Excelisse</button>
+        <button class="nupp" type="button" id="prot-csv">Laadi alla CSV</button>
+        <button class="nupp" type="button" id="prot-tyhjenda">Tühjenda protokoll</button>
+        <span class="markus" id="prot-teade"></span>
+      </div>
+    </div>
+
+    <div class="kaart laius-6">
+      <div class="graafik" id="graafik-f"></div>
+    </div>
+    <div class="kaart laius-6">
+      <div class="graafik" id="graafik-i"></div>
+    </div>
+
+    <div class="kaart laius-6">
+      <h2>Küsimused protokolli juurde</h2>
+      <ol class="sammud">
+        <li>Kui palju erinevad sinu mõõdetud tõukejõud tootja omast? Arvuta erinevus protsentides vähemalt kolme gaasi juures.</li>
+        <li>Millise gaasi juures on saagis (g/W) kõige suurem? Mida see lennuaja kohta ütleb?</li>
+        <li>Mitu korda kasvab vool, kui gaas tõuseb 50%-lt 100%-le? Mitu korda kasvab tõukejõud?</li>
+        <li>Mõõtsid sama gaasi juures mitu korda. Kui palju näidud kõikusid?</li>
+      </ol>
+    </div>
+    <div class="kaart laius-6">
+      <h2>Tootja tõmbekatse tabel</h2>
+      <div class="tabel-kast"><table id="tootja-tabel"></table></div>
+      <p class="markus">Pilotix 2807 1300KV, propeller 7035, toide 6S. Arvud on tootja omad, muutmata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 3 · KAALUMINE ============================ -->
+<section id="mass" class="leht">
+  <h1>Kaalumine</h1>
+  <p class="juhatus">Kaalu drooni osad grammikaaluga ja kirjuta tulemused tabelisse. Kui tootja on massi andnud, näed kohe, kui palju kaalutud mass sellest erineb. Kogumassi kasutavad lehed „Hõljumine“ ja „Raskuskese“.</p>
+  <div class="ruudustik">
+    <div class="kaart">
+      <h2>Drooni osad</h2>
+      <div class="tabel-kast">
+        <table id="mass-tabel">
+          <thead><tr>
+            <th>Osa</th><th>Tükke</th><th>Tootja andmed<br>g / tk</th><th>Kaalutud<br>g / tk</th><th>Kokku<br>g</th><th>Erinevus<br>tootjast</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <div class="nupurida">
+        <button class="nupp" type="button" id="mass-lisa">Lisa rida</button>
+        <button class="nupp" type="button" id="mass-algne">Taasta algne tabel</button>
+        <span class="markus">Tootja lahtrisse võid kirjutada ka ise andmelehelt leitud massi.</span>
+      </div>
+      <div class="teade" id="mass-kokkuvote"></div>
+    </div>
+    <div class="kaart laius-6">
+      <h2>Kuidas kaaluda</h2>
+      <ol class="sammud">
+        <li>Pane kaal tasasele pinnale ja nulli see (TARE).</li>
+        <li>Kaalu iga osa eraldi. Kui osi on mitu (mootorid, propellerid), kaalu üks ja võrdle teisega.</li>
+        <li>Kirjuta mass ühe tüki kohta. Tabel korrutab tükkide arvuga.</li>
+        <li>Akud kaalu eraldi: korraga on droonil üks aku.</li>
+      </ol>
+    </div>
+    <div class="kaart laius-6">
+      <h2>Mõtle</h2>
+      <ol class="sammud">
+        <li>Mis on drooni kõige raskem osa? Mitu protsenti kogumassist see moodustab?</li>
+        <li>Miks võib kaalutud mass tootja omast erineda?</li>
+        <li>Kui täpne on sinu kaal? Kas 1 g viga loeb propelleri puhul rohkem kui aku puhul?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 4 · HÕLJUMINE ============================ -->
+<section id="lend" class="leht">
+  <h1>Hõljumine</h1>
+  <p class="juhatus">Droon hõljub siis, kui tõukejõud on täpselt sama suur kui raskusjõud. Leia gaas, millega droon püsib rohelises alas, ja loe näidikutelt vool.</p>
+  <div class="ruudustik">
+    <div class="kaart laius-7">
+      <h2>Lennusaal</h2>
+      <div class="lend-rida">
+        <div class="stseen"><svg id="lend-joonis" viewBox="0 0 460 512" role="img" aria-label="Droon lennusaalis"></svg></div>
+        <div class="kang-kast">
+          <span>100%</span>
+          <div class="gaasikang" id="lend-kang" tabindex="0" role="slider" aria-label="Gaas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="tais"></div><div class="nupp-k"></div>
+          </div>
+          <span>0%</span>
+        </div>
+      </div>
+      <p class="markus">Gaas: lohista kangi või kasuta klahve <kbd>↑</kbd> <kbd>↓</kbd> (täpselt: <kbd>Shift</kbd> + nool). <kbd>Tühik</kbd> võtab gaasi maha.</p>
+      <div class="nupurida">
+        <button class="nupp" type="button" id="lend-algseis">Algseis</button>
+        <button class="nupp" type="button" id="lend-nulli">Nulli stopper ja mAh</button>
+        <span class="mark" id="lend-ylesanne">Hoia drooni 5 s rohelises alas</span>
+      </div>
+      <div class="teade hoiatus peida" id="lend-teade"></div>
+    </div>
+
+    <div class="kaart laius-5">
+      <h2>Näidud</h2>
+      <div class="naidikud">
+        <div class="naidik"><span class="nimi">Gaas</span><span class="arv" id="ld-gaas">0,0</span><span class="yh">%</span></div>
+        <div class="naidik"><span class="nimi">Kõrgus</span><span class="arv" id="ld-h">0,0</span><span class="yh">m</span></div>
+        <div class="naidik"><span class="nimi">Tõukejõud</span><span class="arv" id="ld-f">0</span><span class="yh">g</span></div>
+        <div class="naidik" id="ld-i-kast"><span class="nimi">Vool</span><span class="arv" id="ld-i">0,0</span><span class="yh">A</span></div>
+        <div class="naidik"><span class="nimi">Stopper</span><span class="arv" id="ld-t">0:00</span></div>
+        <div class="naidik" id="ld-q-kast"><span class="nimi">Akust kulunud</span><span class="arv" id="ld-q">0</span><span class="yh">mAh</span></div>
+      </div>
+      <p class="markus" style="margin-top:8px">Tõukejõud ja vool on nelja mootori peale kokku.</p>
+      <h3>Droon</h3>
+      <div class="valjad">
+        <label for="lend-kere">Mass ilma akuta</label>
+        <div class="rida"><input id="lend-kere" type="number" min="100" max="6000" step="1"> <span class="yhik">g</span> <span class="silt-naidis peida" id="lend-kere-naidis">näidis</span></div>
+        <label for="lend-aku">Aku</label>
+        <div class="rida"><select id="lend-aku"></select></div>
+        <label for="lend-akumass">Aku mass</label>
+        <div class="rida"><input id="lend-akumass" type="number" min="10" max="3000" step="1"> <span class="yhik">g</span> <span class="silt-naidis peida" id="lend-aku-naidis">näidis</span></div>
+        <label for="lend-koorem">Lisakoorem</label>
+        <div class="rida"><input id="lend-koorem" type="number" min="0" max="9000" step="10"> <span class="yhik">g</span></div>
+      </div>
+      <p class="markus" id="lend-massiinfo"></p>
+      <div class="nupurida"><button class="nupp vaike" type="button" id="lend-votamass">Võta massid kaalumistabelist</button></div>
+    </div>
+
+    <div class="kaart laius-7">
+      <h2>Arvuta ja kontrolli</h2>
+      <div id="lend-ylesanded"></div>
+    </div>
+    <div class="kaart laius-5">
+      <h2>Katseta</h2>
+      <ol class="sammud">
+        <li>Hõlju paigal, vajuta „Nulli stopper ja mAh“ ja hõlju 30 sekundit. Mitu mAh kulus? Arvuta sellest keskmine vool ja võrdle ampermeetriga.</li>
+        <li>Lisa 500 g koormat. Kuidas muutusid hõljumisgaas, vool ja lennuaeg?</li>
+        <li>Vaheta aku. Kumma akuga lendab droon kauem? Kumb aku lubab täisgaasi?</li>
+        <li>Kui suure koormaga droon enam õhku ei tõuse?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- =========================== 5 · RASKUSKESE =========================== -->
+<section id="tasakaal" class="leht">
+  <h1>Raskuskese</h1>
+  <p class="juhatus">Kui raskuskese ei ole mootorite keskel, peavad ühe otsa mootorid rohkem tööd tegema. Lohista akut ja koormat ning vaata, mis juhtub.</p>
+  <div class="ruudustik">
+    <div class="kaart laius-8">
+      <h2>Droon küljelt</h2>
+      <svg id="tasakaal-joonis" viewBox="0 0 700 330" role="img" aria-label="Droon külgvaates, aku ja koorem on lohistatavad"></svg>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tk-sama"> Kõik mootorid sama gaasiga (lennukontroller ei aita)</label>
+      <div class="teade" id="tk-teade"></div>
+    </div>
+    <div class="kaart laius-4">
+      <h2>Massid ja asukohad</h2>
+      <p class="markus">Asukoht mõõdetakse raami keskelt. Ette on pluss, taha miinus.</p>
+      <div class="valjad">
+        <label for="tk-a">Mootorid keskelt</label>
+        <div class="rida"><input id="tk-a" type="number" min="40" max="300" step="1"> <span class="yhik">mm</span></div>
+        <label for="tk-kere">Kere (keskel)</label>
+        <div class="rida"><input id="tk-kere" type="number" min="50" max="6000" step="1"> <span class="yhik">g</span></div>
+        <label for="tk-aku">Aku</label>
+        <div class="rida"><input id="tk-aku" type="number" min="0" max="3000" step="1"> <span class="yhik">g</span></div>
+        <label for="tk-aku-x">Aku asukoht</label>
+        <div class="rida"><input id="tk-aku-x" type="number" min="-140" max="140" step="1"> <span class="yhik">mm</span></div>
+        <label for="tk-koorem">Koorem</label>
+        <div class="rida"><input id="tk-koorem" type="number" min="0" max="2000" step="1"> <span class="yhik">g</span></div>
+        <label for="tk-koorem-x">Koorma asukoht</label>
+        <div class="rida"><input id="tk-koorem-x" type="number" min="-140" max="140" step="1"> <span class="yhik">mm</span></div>
+      </div>
+      <div class="nupurida"><button class="nupp vaike" type="button" id="tk-votamass">Võta massid kaalumistabelist</button></div>
+      <p class="markus">Mootorite kaugus: mõõda joonlauaga eesmise ja tagumise mootori telje vahe ja jaga kahega.</p>
+    </div>
+    <div class="kaart laius-6">
+      <h2>Näidud</h2>
+      <div class="naidikud">
+        <div class="naidik"><span class="nimi">Kogumass</span><span class="arv" id="tk-m">–</span><span class="yh">g</span></div>
+        <div class="naidik" id="tk-ees-kast"><span class="nimi">Eesmiste mootorite gaas</span><span class="arv" id="tk-g-ees">–</span><span class="yh">%</span></div>
+        <div class="naidik" id="tk-taga-kast"><span class="nimi">Tagumiste mootorite gaas</span><span class="arv" id="tk-g-taga">–</span><span class="yh">%</span></div>
+      </div>
+    </div>
+    <div class="kaart laius-6">
+      <h2>Arvuta ja kontrolli</h2>
+      <div id="tk-ylesanded"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <details>
+    <summary>Kust arvud tulevad ja mida mudel ei arvesta</summary>
+    <ul>
+      <li>Tõukejõud, vool, pinge ja pöörded on tootja tõmbekatse tabelist (Pilotix 2807 1300KV, propeller 7035, toide 6S). Tabeli ridade vahel on väärtused arvutatud sirgjooneliselt.</li>
+      <li>Alla 20% gaasi tootja ei mõõtnud. Seal on näidud hinnang.</li>
+      <li>Stend 0 näitab täpselt tootja andmeid. Teiste stendide mootor erineb tootja omast kuni 6% ja näidud kõiguvad veidi.</li>
+      <li>Akude mahutavus, pinge, C-arv ja energia on akude siltidelt. Aku sisetakistus on hinnanguline mudel, päris akul sõltub see vanusest ja temperatuurist.</li>
+      <li>Hõljumise leht eeldab, et pinge on sama mis tootja katses. Päris akuga langeb pinge lennu ajal ja tõukejõud väheneb.</li>
+      <li>Lennuaja arvutus arvestab ainult mootorite voolu ja 80% aku mahutavusest.</li>
+    </ul>
+  </details>
+</footer>
+
+<script src="js/fyysika.js"></script>
+<script src="js/yld.js"></script>
+<script src="js/aku.js"></script>
+<script src="js/stend.js"></script>
+<script src="js/mass.js"></script>
+<script src="js/lend.js"></script>
+<script src="js/tasakaal.js"></script>
+<script>DL.kaivita();</script>
+</body>
+</html>

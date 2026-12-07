@@ -1,0 +1,164 @@
+/* Droonilabor – ühised abivahendid: arvude vormindus, salvestatud olek, sakid, kontrollitavad vastused. */
+var DL = (function () {
+  'use strict';
+  var F = Fyysika;
+  var VOTI = 'droonilabor.v1';
+  var olek = {};
+  try { olek = JSON.parse(localStorage.getItem(VOTI) || '{}') || {}; } catch (e) { olek = {}; }
+
+  var opetaja = /[?&]opetaja\b/.test(location.search);
+  var moodulid = {};
+  var jarjekord = [];
+  var aktiivne = null;
+
+  function salvesta() { try { localStorage.setItem(VOTI, JSON.stringify(olek)); } catch (e) { /* privaatne aken */ } }
+  function el(id) { return document.getElementById(id); }
+
+  /* Arv eesti kirjaviisis: koma kümnendkohana, pikkades arvudes tühik tuhandete vahel. */
+  function nr(x, koht) {
+    if (x === null || x === undefined || !isFinite(x)) return '–';
+    var s = Math.abs(x).toFixed(koht || 0);
+    var osad = s.split('.');
+    var t = osad[0];
+    if (t.length > 4) t = t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    var miinus = x < 0 && Number(s) !== 0 ? '−' : '';
+    return miinus + t + (osad[1] ? ',' + osad[1] : '');
+  }
+
+  /* Loeb kasutaja kirjutatud arvu: lubab koma ja punkti, tühikuid ja miinusmärki „−“. */
+  function loe(s) {
+    if (typeof s === 'number') return s;
+    s = String(s === null || s === undefined ? '' : s).replace(/[\s ]/g, '').replace('−', '-').replace(',', '.');
+    if (s === '' || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+    return Number(s);
+  }
+
+  function teg() { return F.stendiTegurid(olek.stend || 0); }
+
+  function gauss() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function juhuslik(loend) { return loend[Math.floor(Math.random() * loend.length)]; }
+
+  /* Kontrollitav vastus. o = { kysimus, yhik, oige(): arv | null, rel, abs, koht, vihje, puudub, kuiOige } */
+  function kontroll(host, o) {
+    var k = document.createElement('div');
+    k.className = 'kontroll';
+    k.innerHTML =
+      '<div class="kysimus"></div>' +
+      '<div class="rida"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Vastus">' +
+      '<span class="yhik"></span><button type="button" class="nupp vaike">Kontrolli</button>' +
+      '<span class="tulemus" aria-live="polite"></span><span class="opetaja peida"></span></div>' +
+      '<div class="vihje peida"></div>';
+    host.appendChild(k);
+    var kys = k.querySelector('.kysimus'), sis = k.querySelector('input'), tul = k.querySelector('.tulemus');
+    var vih = k.querySelector('.vihje'), opt = k.querySelector('.opetaja');
+    k.querySelector('.yhik').textContent = o.yhik || '';
+    var katseid = 0, loetud = false;
+
+    function tekst(v) { return typeof v === 'function' ? v() : v; }
+    function varskenda() {
+      kys.textContent = tekst(o.kysimus) || '';
+      if (opetaja) {
+        var oige = o.oige();
+        opt.classList.remove('peida');
+        opt.textContent = 'õige: ' + (oige === null || !isFinite(oige) ? '–' : nr(oige, o.koht === undefined ? 2 : o.koht));
+      }
+    }
+    function nulli() {
+      k.classList.remove('oige', 'vale');
+      sis.value = ''; tul.textContent = ''; vih.classList.add('peida'); katseid = 0; loetud = false;
+      varskenda();
+    }
+    function hinda() {
+      var oige = o.oige();
+      k.classList.remove('oige', 'vale');
+      vih.classList.add('peida');
+      if (oige === null || !isFinite(oige)) { tul.textContent = tekst(o.puudub) || 'Andmeid on puudu.'; return; }
+      var x = loe(sis.value);
+      if (isNaN(x)) { tul.textContent = 'Kirjuta vastus arvuna.'; return; }
+      var tol = Math.max(o.abs || 0, (o.rel === undefined ? 0.02 : o.rel) * Math.abs(oige));
+      if (Math.abs(x - oige) <= tol) {
+        k.classList.add('oige');
+        tul.textContent = '✓ Õige';
+        if (!loetud) { loetud = true; if (o.kuiOige) o.kuiOige(); }
+        return;
+      }
+      katseid++;
+      k.classList.add('vale');
+      tul.textContent = '✗ Ei klapi';
+      var yhikuviga = oige !== 0 && (Math.abs(x / 1000 - oige) <= tol || Math.abs(x * 1000 - oige) <= tol);
+      if (yhikuviga) {
+        vih.textContent = 'Arv on õige, aga 1000 korda vale suurusega. Kontrolli ühikuid: mAh ja Ah, g ja kg, Ω ja mΩ.';
+        vih.classList.remove('peida');
+      } else if (katseid >= 2 && o.vihje) {
+        vih.textContent = 'Vihje: ' + tekst(o.vihje);
+        vih.classList.remove('peida');
+      }
+    }
+    k.querySelector('button').addEventListener('click', hinda);
+    sis.addEventListener('keydown', function (e) { if (e.key === 'Enter') hinda(); });
+    varskenda();
+    return { nulli: nulli, varskenda: varskenda, hinda: hinda, el: k, sisend: sis };
+  }
+
+  /* Teksti kopeerimine lõikelauale (varuvariant vanematele brauseritele ja file:// lehele). */
+  function kopeeri(tekst) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(tekst);
+    return new Promise(function (ok, viga) {
+      var t = document.createElement('textarea');
+      t.value = tekst; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? ok() : viga(); } catch (e) { viga(e); }
+      document.body.removeChild(t);
+    });
+  }
+
+  function moodul(nimi, m) { moodulid[nimi] = m; jarjekord.push(nimi); api[nimi] = m; }
+
+  function naitaLehte(id) {
+    if (!moodulid[id]) id = jarjekord[0];
+    if (aktiivne === id) return;
+    if (aktiivne && moodulid[aktiivne].peida) moodulid[aktiivne].peida();
+    aktiivne = id;
+    jarjekord.forEach(function (n) { el(n).classList.toggle('aktiivne', n === id); });
+    Array.prototype.forEach.call(document.querySelectorAll('#sakid a'), function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('aktiivne', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (moodulid[id].naita) moodulid[id].naita();
+    window.scrollTo(0, 0);
+  }
+
+  function kaivita() {
+    var sn = el('stend-nr');
+    sn.value = olek.stend || 0;
+    sn.addEventListener('change', function () {
+      var v = Math.round(loe(sn.value));
+      if (isNaN(v)) v = 0;
+      v = F.piira(v, 0, 99);
+      sn.value = v; olek.stend = v; salvesta();
+      jarjekord.forEach(function (n) { if (moodulid[n].stendMuutus) moodulid[n].stendMuutus(); });
+    });
+    if (opetaja) {
+      var m = document.createElement('span');
+      m.className = 'opetaja'; m.textContent = 'Õpetaja vaade';
+      document.querySelector('.pais-sees').appendChild(m);
+    }
+    jarjekord.forEach(function (n) { if (moodulid[n].alusta) moodulid[n].alusta(); });
+    window.addEventListener('hashchange', function () { naitaLehte(location.hash.slice(1)); });
+    naitaLehte(location.hash.slice(1));
+  }
+
+  var api = {
+    olek: olek, salvesta: salvesta, el: el, nr: nr, loe: loe, teg: teg, gauss: gauss, juhuslik: juhuslik,
+    kontroll: kontroll, kopeeri: kopeeri, moodul: moodul, kaivita: kaivita, naitaLehte: naitaLehte,
+    opetaja: opetaja, aktiivne: function () { return aktiivne; }
+  };
+  return api;
+})();
