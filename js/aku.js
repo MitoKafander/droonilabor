@@ -195,7 +195,7 @@ DL.moodul('aku', (function () {
     var host = el('harjuta');
     host.innerHTML = '';
     DL.kontroll(host, {
-      kysimus: harj.t, yhik: harj.y, oige: function () { return harj.v; }, rel: harj.rel === undefined ? 0 : harj.rel, abs: harj.abs, koht: harj.koht, vihje: harj.vihje,
+      kysimus: harj.t, yhik: harj.y, kontekst: 'Harjuta', oige: function () { return harj.v; }, rel: harj.rel === undefined ? 0 : harj.rel, abs: harj.abs, koht: harj.koht, vihje: harj.vihje,
       kuiOige: function () { skoor++; el('harjuta-skoor').textContent = 'Õigeid: ' + skoor; el('harjuta-skoor').className = 'mark hea'; }
     });
   }
@@ -265,6 +265,7 @@ DL.moodul('aku', (function () {
       vihje: 'I = C-arv × mahutavus amprit-tundides.' });
     K.aeg = DL.kontroll(el('aku-ylesanne-aeg'), { kysimus: 'Mitu minutit see aku selle vooluga kestab, kui kasutada tohib 80% mahutavusest?', yhik: 'min', koht: 1, rel: 0.02,
       oige: function () { return F.lennuaeg(pakk().Q_mAh, o.vool); },
+      lisa: function () { return 'keskmine vool ' + nr(o.vool, 1) + ' A'; },
       vihje: 't = Q × 0,8 ÷ I annab aja tundides (Q amprit-tundides). Minutiteks korruta 60-ga.' });
 
     var ky = el('koormus-ylesanded');
@@ -280,8 +281,16 @@ DL.moodul('aku', (function () {
     akuMuutus();
   }
 
+  function kontekst() {
+    var a = null, p = pakk();
+    F.KOOLI_AKUD.forEach(function (x) { if (x.id === o.id) a = x; });
+    if (a) return a.nimi + (a.C ? ', ' + a.C + 'C' : (o.C ? ', ' + o.C + 'C (sildilt)' : ''));
+    return 'Oma aku: ' + o.S + 'S' + (o.P > 1 ? o.P + 'P' : '') + ' ' + nr(p.Q_mAh, 0) + ' mAh ' + keemia().nimi + (o.C ? ', ' + o.C + 'C' : '');
+  }
+
   return {
     alusta: alusta,
+    kontekst: kontekst,
     stendMuutus: function () { joonistaKoormus(); K.r.nulli(); K.ps.nulli(); }
   };
 })());

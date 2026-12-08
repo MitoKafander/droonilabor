@@ -123,5 +123,16 @@ DL.moodul('mass', (function () {
     joonista();
   }
 
-  return { alusta: alusta, kokku: function () { return kokku(); } };
+  return {
+    alusta: alusta,
+    kokku: function () { return kokku(); },
+    aruanne: function () {
+      return {
+        read: o.read.map(function (r) {
+          return { nimi: r.nimi, tk: r.liik === 'aku' ? 1 : r.tk, tootja: r.tootja, kaalutud: r.kaalutud, kokku: reaKokku(r), erinevus: erinevus(r), aku: r.liik === 'aku' ? r.aku : null };
+        }),
+        kokku: kokku()
+      };
+    }
+  };
 })());

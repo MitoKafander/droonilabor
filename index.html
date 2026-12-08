@@ -23,6 +23,7 @@
     <label class="stendinr" title="0 = täpselt tootja andmed. Iga teise numbri mootor ja aku erinevad veidi, nagu päris elus.">
       Stend nr <input id="stend-nr" type="number" min="0" max="99" step="1" value="0">
     </label>
+    <button class="nupp vaike" id="aruanne-nupp" type="button" title="Kõik sinu kontrollitud vastused ühel lehel. Sealt saad need salvestada PDF-ina.">Minu vastused (PDF)</button>
   </div>
 </header>
 
@@ -355,6 +356,20 @@
 
 </main>
 
+<!-- ============================== MINU VASTUSED ============================== -->
+<section id="aruanne" class="peida" aria-label="Minu vastused">
+  <div class="aruanne-riba">
+    <label for="aruanne-nimi">Nimi</label>
+    <input id="aruanne-nimi" type="text" autocomplete="name" maxlength="80" placeholder="Eesnimi Perenimi">
+    <button class="nupp pea" id="aruanne-prindi" type="button">Salvesta PDF-ina</button>
+    <button class="nupp" id="aruanne-tagasi" type="button">Tagasi laborisse</button>
+    <button class="nupp vaike" id="aruanne-kustuta" type="button">Kustuta kontrollitud vastused</button>
+    <span class="teade-tekst" id="aruanne-teade" aria-live="polite"></span>
+    <p class="markus">„Salvesta PDF-ina“ avab printimise akna. Vali sihtkohaks <b>Salvesta PDF-ina</b> (Windowsis ka <b>Microsoft Print to PDF</b>) ja salvesta. Selle PDF-i saad Teamsi üles laadida.</p>
+  </div>
+  <div id="aruanne-sisu" class="aruanne-sisu"></div>
+</section>
+
 <footer>
   <details>
     <summary>Kust arvud tulevad ja mida mudel ei arvesta</summary>
@@ -376,6 +391,7 @@
 <script src="js/mass.js"></script>
 <script src="js/lend.js"></script>
 <script src="js/tasakaal.js"></script>
+<script src="js/aruanne.js"></script>
 <script>DL.kaivita();</script>
 </body>
 </html>

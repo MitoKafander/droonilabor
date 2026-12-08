@@ -1,0 +1,147 @@
+/* Droonilabor – „Minu vastused“: kõik kontrollitud vastused, mõõteprotokoll ja kaalumistabel ühel lehel.
+   PDF tehakse brauseri printimisega (Prindi → Salvesta PDF-ina), lisateeke ei ole vaja. */
+(function () {
+  'use strict';
+  var el = DL.el, nr = DL.nr;
+  var LEHED = [['aku', '1 · Aku'], ['stend', '2 · Tõukejõustend'], ['mass', '3 · Kaalumine'], ['lend', '4 · Hõljumine'], ['tasakaal', '5 · Raskuskese']];
+  var vanaPealkiri = document.title;
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function kuupaev(t, kell) {
+    var d = new Date(t);
+    var s = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+    return kell ? s + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) : s;
+  }
+  function oma(v) { var x = DL.loe(v); return isNaN(x) ? esc(v) : nr(x, String(v).split(/[.,]/)[1] ? String(v).split(/[.,]/)[1].length : 0); }
+  function mark(ok) { return ok === 'oige' ? ' <span class="ar-ok">✓</span>' : ok === 'vale' ? ' <span class="ar-vale">✗</span>' : ''; }
+
+  /* Rühmad: leht → kontekst + stend → küsimused (iga küsimuse kohta: vastus, kas õige, mitu katset). */
+  function ryhmad() {
+    var logi = Array.isArray(DL.olek.logi) ? DL.olek.logi : [];
+    var lehed = {};
+    logi.forEach(function (r) {
+      var L = lehed[r.leht] || (lehed[r.leht] = { jrk: [], g: {} });
+      var gk = r.kont + '\u0001' + r.s;
+      var g = L.g[gk];
+      if (!g) { g = L.g[gk] = { kont: r.kont, s: r.s, jrk: [], k: {} }; L.jrk.push(gk); }
+      var q = g.k[r.k];
+      if (!q) { q = g.k[r.k] = { k: r.k, n: r.n || 0, katseid: 0, oige: null, viimane: null }; g.jrk.push(r.k); }
+      q.katseid++;
+      q.viimane = r;
+      if (r.ok && !q.oige) { q.oige = r; q.mitmes = q.katseid; }
+    });
+    return lehed;
+  }
+
+  function kysimusteTabel(g) {
+    g.jrk.sort(function (a, b) { return g.k[a].n - g.k[b].n; });
+    var h = '<table class="ar-tabel"><thead><tr><th>Küsimus</th><th class="ar-arv">Sinu vastus</th><th>Tulemus</th></tr></thead><tbody>';
+    g.jrk.forEach(function (key) {
+      var q = g.k[key], r = q.oige || q.viimane;
+      var tul = q.oige
+        ? '<span class="ar-ok">✓ õige</span>' + (q.mitmes > 1 ? ' (' + q.mitmes + '. katsel)' : '')
+        : '<span class="ar-vale">✗ ei klapi</span>' + ' (' + q.katseid + (q.katseid === 1 ? ' katse' : ' katset') + ')';
+      h += '<tr><td>' + esc(q.k) + '</td><td class="ar-arv">' + esc(r.v) + (r.y ? ' ' + esc(r.y) : '') + '</td><td>' + tul + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  }
+
+  function protokoll() {
+    var read = DL.stend && DL.stend.aruanne ? DL.stend.aruanne() : [];
+    if (!read.length) return '';
+    var h = '<h3>Mõõteprotokoll</h3><table class="ar-tabel ar-protokoll"><thead><tr><th>Nr</th><th>Stend</th><th>Gaas %</th><th>U (V)</th><th>I (A)</th>' +
+      '<th>F (g)</th><th>n (p/min)</th><th>P (W)</th><th>F/P (g/W)</th></tr></thead><tbody>';
+    read.forEach(function (r) {
+      h += '<tr><td>' + r.nr + '</td><td>' + r.stend + '</td><td>' + nr(r.gaas, 0) + '</td><td>' + nr(r.U, 2) + '</td><td>' + nr(r.I, 2) + '</td><td>' + nr(r.F, 0) +
+        '</td><td>' + nr(r.rpm, 0) + '</td><td>' + (r.P === '' ? '' : oma(r.P)) + mark(r.okP) + '</td><td>' + (r.S === '' ? '' : oma(r.S)) + mark(r.okS) + '</td></tr>';
+    });
+    return h + '</tbody></table><p class="ar-markus">P ja F/P arvutas õpilane ise; ✓ ja ✗ näitavad, kas leht luges arvutuse õigeks.</p>';
+  }
+
+  function kaalumine() {
+    var a = DL.mass && DL.mass.aruanne ? DL.mass.aruanne() : null;
+    if (!a || !a.kokku.kaalutud) return '';
+    var h = '<table class="ar-tabel"><thead><tr><th>Osa</th><th class="ar-arv">Tükke</th><th class="ar-arv">Tootja g/tk</th><th class="ar-arv">Kaalutud g/tk</th>' +
+      '<th class="ar-arv">Kokku g</th><th class="ar-arv">Erinevus</th></tr></thead><tbody>';
+    a.read.forEach(function (r) {
+      if (r.kokku === null && String(r.kaalutud).trim() === '') return;   // tühi rida: ei kaalutud, tootja massi ei ole
+      h += '<tr><td>' + esc(r.nimi) + '</td><td class="ar-arv">' + esc(r.tk) + '</td><td class="ar-arv">' + oma(r.tootja) + '</td><td class="ar-arv">' + oma(r.kaalutud) +
+        '</td><td class="ar-arv">' + (r.kokku === null ? '–' : nr(r.kokku, 1)) + '</td><td class="ar-arv">' + esc(r.erinevus) + '</td></tr>';
+    });
+    var k = a.kokku;
+    function akuga(id) { return k.akud[id] === null || k.akud[id] === undefined ? '–' : nr(k.kere + k.akud[id], 1); }
+    h += '<tr class="ar-summa"><td colspan="4">Droon ilma akuta</td><td class="ar-arv">' + nr(k.kere, 1) + '</td><td></td></tr>' +
+      '<tr class="ar-summa"><td colspan="4">Lennumass akuga A</td><td class="ar-arv">' + akuga('pilotix8000') + '</td><td></td></tr>' +
+      '<tr class="ar-summa"><td colspan="4">Lennumass akuga B</td><td class="ar-arv">' + akuga('cnhl1400') + '</td><td></td></tr></tbody></table>' +
+      (k.puudu ? '<p class="ar-markus">' + k.puudu + ' osal ei ole massi; need ei ole kogumassis.</p>' : '');
+    return h;
+  }
+
+  function koosta() {
+    var lehed = ryhmad(), keha = '', oigeid = 0, kokku = 0;
+    LEHED.forEach(function (lp) {
+      var id = lp[0], L = lehed[id], osa = '';
+      if (L) {
+        L.jrk.forEach(function (gk) {
+          var g = L.g[gk];
+          g.jrk.forEach(function (k) { kokku++; if (g.k[k].oige) oigeid++; });
+          var pealkiri = (g.kont || 'Ülesanded') + (id === 'mass' ? '' : ' · stend ' + g.s);
+          osa += '<h3>' + esc(pealkiri) + '</h3>' + kysimusteTabel(g);
+        });
+      }
+      if (id === 'stend') osa += protokoll();
+      if (id === 'mass') osa += kaalumine();
+      if (osa) keha += '<section class="ar-leht"><h2>' + lp[1] + '</h2>' + osa + '</section>';
+    });
+    var nimi = (DL.olek.nimi || '').trim();
+    el('aruanne-sisu').innerHTML =
+      '<h1>Droonilabor · minu vastused</h1>' +
+      '<dl class="ar-pais"><div><dt>Nimi</dt><dd>' + (nimi ? esc(nimi) : '<span class="ar-tyhi">kirjuta nimi üles</span>') + '</dd></div>' +
+      '<div><dt>Stend nr</dt><dd>' + (DL.olek.stend || 0) + '</dd></div>' +
+      '<div><dt>Kuupäev</dt><dd>' + kuupaev(Date.now(), true) + '</dd></div>' +
+      '<div><dt>Kontrollitud</dt><dd>' + kokku + ' vastust, neist õigeid ' + oigeid + '</dd></div></dl>' +
+      (keha || '<p class="teade">Sul ei ole veel ühtegi kontrollitud vastust. Kirjuta laboris vastus ja vajuta „Kontrolli“.</p>') +
+      '<p class="ar-markus">Iga küsimuse juures on sinu õige vastus; kui õiget ei olnud, siis viimane katse. ' +
+      'Vastused on salvestatud ainult selles brauseris. mitokafander.github.io/droonilabor</p>';
+  }
+
+  function ava() {
+    el('aruanne-nimi').value = DL.olek.nimi || '';
+    koosta();
+    document.body.classList.add('aruanne-vaade');
+    el('aruanne').classList.remove('peida');
+    window.scrollTo(0, 0);
+  }
+  function sulge() {
+    document.body.classList.remove('aruanne-vaade');
+    el('aruanne').classList.add('peida');
+  }
+
+  el('aruanne-nupp').addEventListener('click', ava);
+  window.addEventListener('hashchange', sulge);   // logo või sakk viib laborisse tagasi
+  el('stend-nr').addEventListener('change', function () { if (document.body.classList.contains('aruanne-vaade')) koosta(); });
+  el('aruanne-tagasi').addEventListener('click', sulge);
+  el('aruanne-nimi').addEventListener('input', function () {
+    DL.olek.nimi = el('aruanne-nimi').value.slice(0, 80);
+    if (DL.olek.nimi.trim()) el('aruanne-teade').textContent = '';
+    DL.salvesta(); koosta();
+  });
+  el('aruanne-prindi').addEventListener('click', function () {
+    var nimi = (DL.olek.nimi || '').trim();
+    if (!nimi) { el('aruanne-nimi').focus(); el('aruanne-teade').textContent = 'Kirjuta enne nimi.'; return; }
+    el('aruanne-teade').textContent = '';
+    koosta();
+    document.title = 'Droonilabor - ' + nimi + ' - ' + kuupaev(Date.now(), false);   // PDF-i failinimi
+    window.print();
+  });
+  window.addEventListener('afterprint', function () { document.title = vanaPealkiri; });
+  el('aruanne-kustuta').addEventListener('click', function () {
+    var n = Array.isArray(DL.olek.logi) ? DL.olek.logi.length : 0;
+    if (!n || !window.confirm('Kustutan kõik ' + n + ' kontrollitud vastust? Mõõteprotokoll ja kaalumistabel jäävad alles.')) return;
+    DL.olek.logi = []; DL.salvesta(); koosta();
+  });
+})();

@@ -44,7 +44,18 @@ var DL = (function () {
 
   function juhuslik(loend) { return loend[Math.floor(Math.random() * loend.length)]; }
 
-  /* Kontrollitav vastus. o = { kysimus, yhik, oige(): arv | null, rel, abs, koht, vihje, puudub, kuiOige } */
+  /* Vastuste logi aruande (PDF) jaoks: iga „Kontrolli“ vajutus, millel on arvuline vastus. */
+  var LOGI_MAX = 600;
+  var kontrolle = 0;   // loomise järjekord = küsimuste järjekord lehel
+  function logi(kirje) {
+    if (!Array.isArray(olek.logi)) olek.logi = [];
+    olek.logi.push(kirje);
+    if (olek.logi.length > LOGI_MAX) olek.logi.splice(0, olek.logi.length - LOGI_MAX);
+    salvesta();
+  }
+
+  /* Kontrollitav vastus. o = { kysimus, yhik, oige(): arv | null, rel, abs, koht, vihje, puudub, kuiOige,
+     kontekst (aruande rühm; vaikimisi lehe kontekst()), lisa (aruandes küsimuse järel sulgudes) } */
   function kontroll(host, o) {
     var k = document.createElement('div');
     k.className = 'kontroll';
@@ -58,7 +69,8 @@ var DL = (function () {
     var kys = k.querySelector('.kysimus'), sis = k.querySelector('input'), tul = k.querySelector('.tulemus');
     var vih = k.querySelector('.vihje'), opt = k.querySelector('.opetaja');
     k.querySelector('.yhik').textContent = o.yhik || '';
-    var katseid = 0, loetud = false;
+    var katseid = 0, loetud = false, minuNr = ++kontrolle;
+    var leheEl = host.closest ? host.closest('section.leht') : null, leht = leheEl ? leheEl.id : '';
 
     function tekst(v) { return typeof v === 'function' ? v() : v; }
     function varskenda() {
@@ -82,6 +94,13 @@ var DL = (function () {
       var x = loe(sis.value);
       if (isNaN(x)) { tul.textContent = 'Kirjuta vastus arvuna.'; return; }
       var tol = Math.max(o.abs || 0, (o.rel === undefined ? 0.02 : o.rel) * Math.abs(oige));
+      var lisa = tekst(o.lisa);
+      logi({
+        t: Date.now(), n: minuNr, leht: leht, s: olek.stend || 0,
+        kont: o.kontekst !== undefined ? tekst(o.kontekst) : (moodulid[leht] && moodulid[leht].kontekst ? moodulid[leht].kontekst() : ''),
+        k: (tekst(o.kysimus) || '') + (lisa ? ' (' + lisa + ')' : ''), v: String(sis.value).trim().slice(0, 40), y: o.yhik || '',
+        ok: Math.abs(x - oige) <= tol
+      });
       if (Math.abs(x - oige) <= tol) {
         k.classList.add('oige');
         tul.textContent = '✓ Õige';

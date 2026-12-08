@@ -272,6 +272,12 @@ DL.moodul('stend', (function () {
     naita: function () { eelmine = performance.now(); if (!kaader) kaader = requestAnimationFrame(samm); },
     peida: function () { if (kaader) cancelAnimationFrame(kaader); kaader = null; el('stend-kate').checked = false; kateMuutus(); tegelik = 0; },
     stendMuutus: function () { opetajaInfo(); },
+    aruanne: function () {
+      return o.read.map(function (r, i) {
+        return { nr: i + 1, stend: r.stend, gaas: r.gaas, U: r.U, I: r.I, F: r.F, rpm: r.rpm,
+          P: r.P || '', S: r.S || '', okP: hinne(r.P, oigeP(r), 0.01), okS: hinne(r.S, oigeS(r), 0.02) };
+      });
+    },
     /* testide jaoks */
     _seis: function () { return { siht: siht, tegelik: tegelik, naidud: naidud }; },
     _tekst: tabelTekstina

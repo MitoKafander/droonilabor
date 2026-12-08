@@ -266,6 +266,10 @@ DL.moodul('lend', (function () {
 
   return {
     alusta: alusta,
+    kontekst: function () {
+      var naidis = o.naidisKere || o.naidisAku[o.akuId];
+      return 'aku ' + akuAndmed().nimi + ', lennumass ' + nr(mass(), 0) + ' g' + (o.koorem ? ' (sh koorem ' + nr(o.koorem, 0) + ' g)' : '') + (naidis ? ', näidismassid' : '');
+    },
     naita: function () { eelmine = performance.now(); if (!kaader) kaader = requestAnimationFrame(samm); },
     peida: function () { if (kaader) cancelAnimationFrame(kaader); kaader = null; s.gaas = 0; },
     stendMuutus: function () { Object.keys(K).forEach(function (n) { K[n].nulli(); }); },

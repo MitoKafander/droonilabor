@@ -21,6 +21,13 @@ brauserisse; serverisse ei saadeta midagi.
 Vastuseid leht ette ei ütle: õpilane arvutab ise ja leht kontrollib. Teise vale vastuse järel
 annab leht vihje.
 
+## Minu vastused (PDF)
+
+Päises on nupp **Minu vastused (PDF)**. See näitab ühel lehel kõiki kontrollitud vastuseid (iga aku
+oma eraldi), tõukejõustendi mõõteprotokolli ja kaalumistabelit. Kirjuta nimi ja vajuta
+**Salvesta PDF-ina**: avaneb printimise aken, kus vali „Salvesta PDF-ina“ (Windowsis ka
+„Microsoft Print to PDF“). PDF-i saab Teamsi üles laadida.
+
 ## Stendi number
 
 Päises on „Stend nr“. Stend 0 näitab täpselt tootja andmeid. Iga teise numbri (1–99) mootor ja

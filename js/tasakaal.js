@@ -188,6 +188,10 @@ DL.moodul('tasakaal', (function () {
 
   return {
     alusta: alusta,
+    kontekst: function () {
+      return 'kere ' + DL.nr(o.kere, 0) + ' g, aku ' + DL.nr(o.aku, 0) + ' g kohal ' + DL.nr(o.akux, 0) + ' mm, koorem ' + DL.nr(o.koorem, 0) +
+        ' g kohal ' + DL.nr(o.koormx, 0) + ' mm, mootorid ' + DL.nr(o.a, 0) + ' mm keskelt';
+    },
     stendMuutus: function () { naita(); },
     _arvuta: function () { return arvuta(); }
   };
