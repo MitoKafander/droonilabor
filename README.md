@@ -28,6 +28,9 @@ oma eraldi), tõukejõustendi mõõteprotokolli ja kaalumistabelit. Kirjuta nimi
 **Salvesta PDF-ina**: avaneb printimise aken, kus vali „Salvesta PDF-ina“ (Windowsis ka
 „Microsoft Print to PDF“). PDF-i saab Teamsi üles laadida.
 
+Vastus salvestub, kui vajutad **Kontrolli**. Kui valid teise aku ja tuled tagasi või laed lehe
+uuesti, ilmuvad õiged vastused lahtritesse tagasi.
+
 ## Stendi number
 
 Päises on „Stend nr“. Stend 0 näitab täpselt tootja andmeid. Iga teise numbri (1–99) mootor ja

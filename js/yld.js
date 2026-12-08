@@ -81,10 +81,33 @@ var DL = (function () {
         opt.textContent = 'õige: ' + (oige === null || !isFinite(oige) ? '–' : nr(oige, o.koht === undefined ? 2 : o.koht));
       }
     }
+    function kontStr() { return o.kontekst !== undefined ? tekst(o.kontekst) : (moodulid[leht] && moodulid[leht].kontekst ? moodulid[leht].kontekst() : ''); }
+    function kysStr() { var lisa = tekst(o.lisa); return (tekst(o.kysimus) || '') + (lisa ? ' (' + lisa + ')' : ''); }
+    function lubatud(oige) { return Math.max(o.abs || 0, (o.rel === undefined ? 0.02 : o.rel) * Math.abs(oige)); }
+    /* Sama seade (leht, kontekst, küsimus) uuesti ees: näita logist esimest õiget vastust, kui see on ka praegu õige.
+       Nii ei kao vastused lahtritest, kui õpilane vahetab aku ja tuleb tagasi või laeb lehe uuesti. Logisse uut kirjet ei tule.
+       Stendi numbrit ei võrrelda: kui vastus sõltub stendist, kontrollib seda praeguse õige vastusega võrdlemine. */
+    function taasta() {
+      var logiR = Array.isArray(olek.logi) ? olek.logi : [];
+      if (!logiR.length) return;
+      var oige = o.oige();
+      if (oige === null || !isFinite(oige)) return;
+      var kont = kontStr(), kk = kysStr();
+      for (var i = 0; i < logiR.length; i++) {
+        var r = logiR[i];
+        if (!r.ok || r.leht !== leht || r.kont !== kont || r.k !== kk) continue;
+        var x = loe(r.v);
+        if (isNaN(x) || Math.abs(x - oige) > lubatud(oige)) continue;
+        sis.value = r.v; k.classList.add('oige'); tul.textContent = '✓ Õige';
+        loetud = true; if (o.kuiOige) o.kuiOige();
+        return;
+      }
+    }
     function nulli() {
       k.classList.remove('oige', 'vale');
       sis.value = ''; tul.textContent = ''; vih.classList.add('peida'); katseid = 0; loetud = false;
       varskenda();
+      taasta();
     }
     function hinda() {
       var oige = o.oige();
@@ -93,12 +116,10 @@ var DL = (function () {
       if (oige === null || !isFinite(oige)) { tul.textContent = tekst(o.puudub) || 'Andmeid on puudu.'; return; }
       var x = loe(sis.value);
       if (isNaN(x)) { tul.textContent = 'Kirjuta vastus arvuna.'; return; }
-      var tol = Math.max(o.abs || 0, (o.rel === undefined ? 0.02 : o.rel) * Math.abs(oige));
-      var lisa = tekst(o.lisa);
+      var tol = lubatud(oige);
       logi({
         t: Date.now(), n: minuNr, leht: leht, s: olek.stend || 0,
-        kont: o.kontekst !== undefined ? tekst(o.kontekst) : (moodulid[leht] && moodulid[leht].kontekst ? moodulid[leht].kontekst() : ''),
-        k: (tekst(o.kysimus) || '') + (lisa ? ' (' + lisa + ')' : ''), v: String(sis.value).trim().slice(0, 40), y: o.yhik || '',
+        kont: kontStr(), k: kysStr(), v: String(sis.value).trim().slice(0, 40), y: o.yhik || '',
         ok: Math.abs(x - oige) <= tol
       });
       if (Math.abs(x - oige) <= tol) {
