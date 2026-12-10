@@ -1,4 +1,4 @@
-/* Droonilabor – leht 6: päris akud (elementide pinged laadija ekraanilt, whoopi lennukatse). */
+/* Droonilabor – leht 2: päris akud (elementide pinged laadija ekraanilt, whoopi lennukatse). */
 DL.moodul('paris', (function () {
   'use strict';
   var F = Fyysika, el = DL.el, nr = DL.nr;

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var el = DL.el, nr = DL.nr;
-  var LEHED = [['aku', '1 · Aku'], ['stend', '2 · Tõukejõustend'], ['mass', '3 · Kaalumine'], ['lend', '4 · Hõljumine'], ['tasakaal', '5 · Raskuskese'], ['paris', '6 · Päris akud']];
+  var LEHED = [['aku', '1 · Aku'], ['paris', '2 · Päris akud'], ['stend', '3 · Tõukejõustend'], ['mass', '4 · Kaalumine'], ['lend', '5 · Hõljumine'], ['tasakaal', '6 · Raskuskese']];
   var vanaPealkiri = document.title;
 
   function esc(s) {
@@ -60,6 +60,17 @@
         '</td><td>' + nr(r.rpm, 0) + '</td><td>' + (r.P === '' ? '' : oma(r.P)) + mark(r.okP) + '</td><td>' + (r.S === '' ? '' : oma(r.S)) + mark(r.okS) + '</td></tr>';
     });
     return h + '</tbody></table><p class="ar-markus">P ja F/P arvutas õpilane ise; ✓ ja ✗ näitavad, kas leht luges arvutuse õigeks.</p>';
+  }
+
+  function kaalumineWhoop() {
+    var read = DL.mass && DL.mass.aruanneWhoop ? DL.mass.aruanneWhoop() : [];
+    if (!read.some(function (r) { return String(r.kaalutud).trim() !== ''; })) return '';
+    var h = '<h3>Whoopi kaalumine</h3><table class="ar-tabel"><thead><tr><th>Osa</th><th class="ar-arv">Tootja g</th><th class="ar-arv">Kaalutud g</th><th class="ar-arv">Erinevus</th></tr></thead><tbody>';
+    read.forEach(function (r) {
+      h += '<tr><td>' + esc(r.nimi) + '</td><td class="ar-arv">' + (r.tootja === null ? '–' : nr(r.tootja, String(r.tootja).split('.')[1] ? String(r.tootja).split('.')[1].length : 0)) +
+        '</td><td class="ar-arv">' + oma(r.kaalutud) + '</td><td class="ar-arv">' + esc(r.erinevus) + '</td></tr>';
+    });
+    return h + '</tbody></table>';
   }
 
   function kaalumine() {
@@ -124,7 +135,7 @@
         });
       }
       if (id === 'stend') osa += protokoll();
-      if (id === 'mass') osa += kaalumine();
+      if (id === 'mass') osa += kaalumineWhoop() + kaalumine();
       if (id === 'paris') osa += parisAkud();
       if (osa) keha += '<section class="ar-leht"><h2>' + lp[1] + '</h2>' + osa + '</section>';
     });

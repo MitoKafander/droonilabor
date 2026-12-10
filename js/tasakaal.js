@@ -1,4 +1,4 @@
-/* Droonilabor – leht 5: raskuskese (massid ja asukohad, mootoripaaride koormus). */
+/* Droonilabor – leht 6: raskuskese (massid ja asukohad, mootoripaaride koormus). */
 DL.moodul('tasakaal', (function () {
   'use strict';
   var F = Fyysika, el = DL.el, nr = DL.nr;

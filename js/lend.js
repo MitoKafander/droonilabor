@@ -1,4 +1,4 @@
-/* Droonilabor – leht 4: hõljumine (tõukejõud ja raskusjõud, vool, lennuaeg). */
+/* Droonilabor – leht 5: hõljumine (tõukejõud ja raskusjõud, vool, lennuaeg). */
 DL.moodul('lend', (function () {
   'use strict';
   var F = Fyysika, el = DL.el, nr = DL.nr;

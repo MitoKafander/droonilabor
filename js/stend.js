@@ -1,4 +1,4 @@
-/* Droonilabor – leht 2: tõukejõustend (näidud, mõõteprotokoll, graafikud). */
+/* Droonilabor – leht 3: tõukejõustend (näidud, mõõteprotokoll, graafikud). */
 DL.moodul('stend', (function () {
   'use strict';
   var F = Fyysika, el = DL.el, nr = DL.nr;

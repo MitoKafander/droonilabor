@@ -15,11 +15,11 @@
     <a class="logo" href="#aku">Droonilabor</a>
     <nav class="sakid" id="sakid" aria-label="Labori osad">
       <a href="#aku">1 · Aku</a>
-      <a href="#stend">2 · Tõukejõustend</a>
-      <a href="#mass">3 · Kaalumine</a>
-      <a href="#lend">4 · Hõljumine</a>
-      <a href="#tasakaal">5 · Raskuskese</a>
-      <a href="#paris">6 · Päris akud</a>
+      <a href="#paris">2 · Päris akud</a>
+      <a href="#stend">3 · Tõukejõustend</a>
+      <a href="#mass">4 · Kaalumine</a>
+      <a href="#lend">5 · Hõljumine</a>
+      <a href="#tasakaal">6 · Raskuskese</a>
     </nav>
     <label class="stendinr" title="0 = täpselt tootja andmed. Iga teise numbri mootor ja aku erinevad veidi, nagu päris elus.">
       Stend nr <input id="stend-nr" type="number" min="0" max="99" step="1" value="0">
@@ -116,7 +116,7 @@
   </div>
 </section>
 
-<!-- ========================== 2 · TÕUKEJÕUSTEND ========================== -->
+<!-- ========================== 3 · TÕUKEJÕUSTEND ========================== -->
 <section id="stend" class="leht">
   <h1>Tõukejõustend</h1>
   <p class="juhatus">Mootor on kinnitatud kaalule. Anna gaasi, loe näidud ja kirjuta need protokolli. Võimsuse ja tõukejõu tõhususe arvutad ise.</p>
@@ -198,13 +198,25 @@
   </div>
 </section>
 
-<!-- ============================ 3 · KAALUMINE ============================ -->
+<!-- ============================ 4 · KAALUMINE ============================ -->
 <section id="mass" class="leht">
   <h1>Kaalumine</h1>
-  <p class="juhatus">Kaalu drooni osad grammikaaluga ja kirjuta tulemused tabelisse. Kui tootja on massi andnud, näed kohe, kui palju kaalutud mass sellest erineb. Kogumassi kasutavad lehed „Hõljumine“ ja „Raskuskese“.</p>
+  <p class="juhatus">Kaalu whoop ja drooni osad grammikaaluga ja kirjuta tulemused tabelisse. Kui tootja on massi andnud, näed kohe, kui palju kaalutud mass sellest erineb. 7-tollise drooni kogumassi kasutavad lehed „Hõljumine“ ja „Raskuskese“.</p>
   <div class="ruudustik">
     <div class="kaart">
-      <h2>Drooni osad</h2>
+      <h2>Whoopi kaalumine</h2>
+      <p class="markus">Kaalu kokku pandud whoop ilma akuta, aku ja koorem (kaks münti). Varuosi kaalu ükshaaval: need on võrdluseks tootjaga ja lennumassi sisse ei lähe.</p>
+      <div class="tabel-kast">
+        <table id="wk-tabel">
+          <thead><tr><th>Osa</th><th>Tootja andmed<br>g</th><th>Kaalutud<br>g</th><th>Erinevus<br>tootjast</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="wk-ylesanded"></div>
+      <p class="markus">Tootja andmed: HGLRC Petrel 85 (ELRS) 48 ± 1 g, raam 12,3 g, mootor SPECTER 1202.5 4,47 g koos juhtmega; propeller Gemfan 2015 0,5 g; 2-eurone münt 8,5 g. Aku massi tootja ei avalda.</p>
+    </div>
+    <div class="kaart">
+      <h2>7-tollise drooni osad</h2>
       <div class="tabel-kast">
         <table id="mass-tabel">
           <thead><tr>
@@ -241,7 +253,7 @@
   </div>
 </section>
 
-<!-- ============================ 4 · HÕLJUMINE ============================ -->
+<!-- ============================ 5 · HÕLJUMINE ============================ -->
 <section id="lend" class="leht">
   <h1>Hõljumine</h1>
   <p class="juhatus">Droon hõljub siis, kui tõukejõud on täpselt sama suur kui raskusjõud. Leia gaas, millega droon püsib rohelises alas, ja loe näidikutelt vool.</p>
@@ -309,7 +321,7 @@
   </div>
 </section>
 
-<!-- =========================== 5 · RASKUSKESE =========================== -->
+<!-- =========================== 6 · RASKUSKESE =========================== -->
 <section id="tasakaal" class="leht">
   <h1>Raskuskese</h1>
   <p class="juhatus">Kui raskuskese ei ole mootorite keskel, peavad ühe otsa mootorid rohkem tööd tegema. Lohista akut ja koormat ning vaata, mis juhtub.</p>
@@ -355,7 +367,7 @@
   </div>
 </section>
 
-<!-- =========================== 6 · PÄRIS AKUD =========================== -->
+<!-- =========================== 2 · PÄRIS AKUD =========================== -->
 <section id="paris" class="leht">
   <h1>Päris akud</h1>
   <p class="juhatus">Siin kirjutad üles päris akude mõõtmised: elementide pinged laadija ekraanilt ja whoopi lennukatse. Kõik läheb ka sinu PDF-i (Minu vastused).</p>

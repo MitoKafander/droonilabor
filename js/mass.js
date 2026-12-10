@@ -1,22 +1,86 @@
-/* Droonilabor – leht 3: kaalumine (osade massid, võrdlus tootja andmetega, kogumass). */
+/* Droonilabor – leht 4: kaalumine (osade massid, võrdlus tootja andmetega, kogumass). */
 DL.moodul('mass', (function () {
   'use strict';
   var el = DL.el, nr = DL.nr;
   var o;   // DL.olek.mass = { read: [{ nimi, tk, tootja, kaalutud, liik }] }
 
-  /* Tootja massid: raam PT7 V3 andmelehelt (280 g), mootor 2808 juhendist (~58 g). Ülejäänu tuleb kaaluda. */
+  /* Tootja massid (kontrollitud 10.12.2026, allikad juhendis „5. Droonilabor - juhend ja valemid“, leht 4):
+     raam PT7 V3 280 g (andmeleht), mootor Pilotix 2808 1100KV MR30 pistikuga 60 g (SKU 5194 andmeleht),
+     stack Pilotix F405 V3 + AM32 60A 29,9 g (SKU 5072), kaamera Caddx H1 7,4 g (hobbydrone.cz),
+     PILOTIX 6S2P 8000 mAh 901 g (hobbydrone.cz), CNHL 6S 1400 mAh 239 ± 5 g (chinahobbyline.com).
+     Propeller (HQProp 7×3,5×3: 8,8 või 7,76 g, variant teadmata), videosaatja (14,5 või ~9 g) ja vastuvõtja jäävad tühjaks. */
   function algne() {
     return [
       { nimi: 'Raam PT7 V3', tk: 1, tootja: 280, kaalutud: '', liik: 'osa' },
-      { nimi: 'Mootor 2808', tk: 4, tootja: 58, kaalutud: '', liik: 'osa' },
+      { nimi: 'Mootor 2808', tk: 4, tootja: 60, kaalutud: '', liik: 'osa' },
       { nimi: 'Propeller 7×3,5×3', tk: 4, tootja: '', kaalutud: '', liik: 'osa' },
-      { nimi: 'Lennukontroller ja kiirusregulaator (ESC)', tk: 1, tootja: '', kaalutud: '', liik: 'osa' },
-      { nimi: 'Kaamera', tk: 1, tootja: '', kaalutud: '', liik: 'osa' },
+      { nimi: 'Lennukontroller ja kiirusregulaator (ESC)', tk: 1, tootja: '29,9', kaalutud: '', liik: 'osa' },
+      { nimi: 'Kaamera', tk: 1, tootja: '7,4', kaalutud: '', liik: 'osa' },
       { nimi: 'Videosaatja ja antenn', tk: 1, tootja: '', kaalutud: '', liik: 'osa' },
       { nimi: 'Vastuvõtja ja antenn', tk: 1, tootja: '', kaalutud: '', liik: 'osa' },
       { nimi: 'Akurihm, juhtmed ja muu', tk: 1, tootja: '', kaalutud: '', liik: 'osa' },
-      { nimi: 'Aku A: PILOTIX 6S2P 8000 mAh Li-ion', tk: 1, tootja: '', kaalutud: '', liik: 'aku', aku: 'pilotix8000' },
-      { nimi: 'Aku B: CNHL 6S 1400 mAh LiPo', tk: 1, tootja: '', kaalutud: '', liik: 'aku', aku: 'cnhl1400' }
+      { nimi: 'Aku A: PILOTIX 6S2P 8000 mAh Li-ion', tk: 1, tootja: 901, kaalutud: '', liik: 'aku', aku: 'pilotix8000' },
+      { nimi: 'Aku B: CNHL 6S 1400 mAh LiPo', tk: 1, tootja: 239, kaalutud: '', liik: 'aku', aku: 'cnhl1400' }
+    ];
+  }
+
+  /* Vanem salvestatud tabel: täida tühjad tootja lahtrid uute vaikeväärtustega (sama nimi või sama aku). */
+  function taidaTootja() {
+    var vaike = algne();
+    o.read.forEach(function (r) {
+      if (String(r.tootja === null || r.tootja === undefined ? '' : r.tootja).trim() !== '') return;
+      for (var i = 0; i < vaike.length; i++) {
+        var v = vaike[i];
+        if ((r.liik === 'aku' && v.aku === r.aku) || (r.liik !== 'aku' && v.nimi === r.nimi)) { r.tootja = v.tootja; return; }
+      }
+    });
+  }
+
+  /* ---------- Whoop (HGLRC Petrel 85): kokku pandud whoop, aku, koorem ja varuosad ---------- */
+  var w;   // DL.olek.whoopkaal = { k: { whoop, aku, koorem, raam, mootor, prop } } (kaalutud grammid tekstina)
+  var W_READ = [
+    { id: 'whoop', nimi: 'Whoop ilma akuta (kokku pandud)', tootja: 48 },
+    { id: 'aku', nimi: 'Aku HGLRC 2S 720 mAh', tootja: null },
+    { id: 'koorem', nimi: 'Koorem: kaks 2-eurost münti', tootja: 17 },
+    { id: 'raam', nimi: 'Varuosa: raam Petrel 85', tootja: 12.3 },
+    { id: 'mootor', nimi: 'Varuosa: mootor 1202.5 (üks)', tootja: 4.47 },
+    { id: 'prop', nimi: 'Varuosa: propeller 2" (üks)', tootja: 0.5 }
+  ];
+  var wKontrollid = [];
+
+  function kohti(x) { var t = String(x).split('.')[1]; return t ? t.length : 0; }
+  function wArv(id) { return arv(w.k[id]); }
+  function wLennumass() { var a = wArv('whoop'), b = wArv('aku'); return a === null || b === null ? null : a + b; }
+  function wErinevus(r) {
+    var k = wArv(r.id), t = r.tootja;
+    if (k === null || t === null || !t) return '';
+    var e = (k - t) / t * 100;
+    return (e > 0 ? '+' : (e < 0 ? '−' : '')) + nr(Math.abs(e), 1) + '%';
+  }
+  function wJoonista() {
+    el('wk-tabel').querySelector('tbody').innerHTML = W_READ.map(function (r) {
+      return '<tr><td class="vasak">' + r.nimi + '</td>' +
+        '<td>' + (r.tootja === null ? '<span class="markus">ei avalda</span>' : nr(r.tootja, kohti(r.tootja))) + '</td>' +
+        '<td><input type="text" inputmode="decimal" autocomplete="off" data-w="' + r.id + '" aria-label="' + r.nimi.replace(/"/g, '&quot;') + ', kaalutud grammi" value="' + vark(w.k[r.id]) + '" style="width:5.6em;text-align:right"></td>' +
+        '<td data-we="' + r.id + '"></td></tr>';
+    }).join('');
+    wArvuta();
+  }
+  function wArvuta() {
+    W_READ.forEach(function (r) { el('wk-tabel').querySelector('[data-we="' + r.id + '"]').textContent = wErinevus(r); });
+  }
+  function wYlesanded() {
+    var host = el('wk-ylesanded');
+    var puudub = 'Kaalu enne whoop ilma akuta ja aku.';
+    wKontrollid = [
+      DL.kontroll(host, { kysimus: 'Whoopi lennumass (whoop + aku)', yhik: 'g', koht: 1, abs: 0.06, rel: 0, kontekst: 'Whoop',
+        oige: wLennumass, puudub: puudub, vihje: 'Liida kaalutud whoop ja kaalutud aku.' }),
+      DL.kontroll(host, { kysimus: 'Mitu protsenti lennumassist on aku?', yhik: '%', koht: 0, abs: 0.6, rel: 0, kontekst: 'Whoop',
+        oige: function () { var m = wLennumass(), a = wArv('aku'); return m && a !== null ? a / m * 100 : null; },
+        puudub: puudub, vihje: 'aku ÷ lennumass × 100' }),
+      DL.kontroll(host, { kysimus: 'Mitu protsenti raskem on whoop koormaga?', yhik: '%', koht: 0, abs: 0.6, rel: 0, kontekst: 'Whoop',
+        oige: function () { var m = wLennumass(), k = wArv('koorem'); return m && k !== null ? k / m * 100 : null; },
+        puudub: 'Kaalu enne whoop, aku ja koorem.', vihje: 'koorem ÷ lennumass × 100' })
     ];
   }
 
@@ -95,6 +159,22 @@ DL.moodul('mass', (function () {
   function alusta() {
     o = DL.olek.mass || (DL.olek.mass = { read: algne() });
     if (!Array.isArray(o.read) || !o.read.length) o.read = algne();
+    taidaTootja();
+    w = DL.olek.whoopkaal || (DL.olek.whoopkaal = { k: {} });
+    if (!w.k || typeof w.k !== 'object') w.k = {};
+    wJoonista();
+    wYlesanded();
+    wKontrollid.forEach(function (k) { k.nulli(); });   // taastab logist varem õigeks loetud vastused
+    var wt = el('wk-tabel');
+    wt.addEventListener('input', function (e) {
+      var id = e.target.getAttribute('data-w');
+      if (!id) return;
+      w.k[id] = e.target.value.slice(0, 12);
+      wArvuta(); DL.salvesta();
+    });
+    wt.addEventListener('change', function (e) {
+      if (e.target.getAttribute('data-w')) wKontrollid.forEach(function (k) { k.nulli(); });
+    });
     var tabel = el('mass-tabel');
     tabel.addEventListener('input', function (e) {
       var s = e.target, v = s.getAttribute('data-v');
@@ -126,6 +206,9 @@ DL.moodul('mass', (function () {
   return {
     alusta: alusta,
     kokku: function () { return kokku(); },
+    aruanneWhoop: function () {
+      return W_READ.map(function (r) { return { nimi: r.nimi, tootja: r.tootja, kaalutud: w.k[r.id] || '', erinevus: wErinevus(r) }; });
+    },
     aruanne: function () {
       return {
         read: o.read.map(function (r) {

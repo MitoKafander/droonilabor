@@ -14,11 +14,11 @@ brauserisse; serverisse ei saadeta midagi.
 | Leht | Mida teeb | Mida õpilane arvutab |
 | :--- | :--- | :--- |
 | **1 · Aku** | Aku kokkupanek elementidest (S ja P), laetus, pinge langus koormuse all | nimipinge, energia (Wh), suurim vool (C-arv), lennuaeg, sisetakistus |
-| **2 · Tõukejõustend** | Mootor kaalul: gaas, tõukejõud, vool, pinge, pöörded; mõõteprotokoll ja graafikud | võimsus P = U · I, tõhusus g/W, erinevus tootja andmetest |
-| **3 · Kaalumine** | Tabel grammikaaluga kaalutud osade jaoks, võrdlus tootja massiga | osade osakaal kogumassist |
-| **4 · Hõljumine** | Droon lennusaalis: tõukejõud ja raskusjõud, vool, stopper, kulunud mAh | raskusjõud, tõukejõu ja kaalu suhe, hõljumisvool, lennuaeg |
-| **5 · Raskuskese** | Lohistatav aku ja koorem, mootoripaaride koormus | raskuskeskme asukoht, eesmise mootoripaari tõukejõud |
-| **6 · Päris akud** | Päris akude elementide pinged laadija ekraanilt ja whoopi lennukatse (lennuaeg, laadijalt loetud mAh) | aku pinge kokku, keskmine elemendi pinge, elementide vahe, keskmine vool lennul, lennuaeg valemiga |
+| **2 · Päris akud** | Päris akude elementide pinged laadija ekraanilt ja whoopi lennukatse (lennuaeg, laadijalt loetud mAh) | aku pinge kokku, keskmine elemendi pinge, elementide vahe, keskmine vool lennul, lennuaeg valemiga |
+| **3 · Tõukejõustend** | Mootor kaalul: gaas, tõukejõud, vool, pinge, pöörded; mõõteprotokoll ja graafikud | võimsus P = U · I, tõhusus g/W, erinevus tootja andmetest |
+| **4 · Kaalumine** | Tabel grammikaaluga kaalutud osade jaoks, võrdlus tootja massiga | osade osakaal kogumassist |
+| **5 · Hõljumine** | Droon lennusaalis: tõukejõud ja raskusjõud, vool, stopper, kulunud mAh | raskusjõud, tõukejõu ja kaalu suhe, hõljumisvool, lennuaeg |
+| **6 · Raskuskese** | Lohistatav aku ja koorem, mootoripaaride koormus | raskuskeskme asukoht, eesmise mootoripaari tõukejõud |
 
 Vastuseid leht ette ei ütle: õpilane arvutab ise ja leht kontrollib. Teise vale vastuse järel
 annab leht vihje.
