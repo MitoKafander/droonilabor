@@ -86,5 +86,26 @@ toene('stendid on omavahel erinevad', Object.keys(erinevad).length >= 55);
 toene('sama stend annab sama tulemuse', F.stendiTegurid(7).kF === F.stendiTegurid(7).kF);
 ligi('stendi mootor = tootja × tegur', F.mootor(50, F.stendiTegurid(7)).F, 878 * F.stendiTegurid(7).kF, 1e-9);
 
+// 12. Päris akud: elementide pinged laadijalt ja whoopi lennukatse
+var e6 = F.elemendid([3.85, 3.86, 3.84, 3.85, 3.85, 3.86]);
+ligi('6S pinge kokku', e6.kokku, 23.11, 1e-9);
+ligi('6S keskmine elemendi pinge', e6.keskmine, 23.11 / 6, 1e-9);
+ligi('6S suurim vahe mV', e6.vahe_mV, 20, 1e-6);
+ligi('6S LiPo puudub täisest', 6 * F.KEEMIA.lipo.tais - e6.kokku, 2.09, 1e-9);
+var e2 = F.elemendid(['3.86', '3.84']);
+ligi('2S pinge kokku (tekstist)', e2.kokku, 7.70, 1e-9);
+toene('puuduv element → null', F.elemendid([3.85, NaN]) === null && F.elemendid([]) === null && F.elemendid([3.85, 0]) === null);
+toene('seis: täis LiHV', F.elemendiSeis(4.35, 'lihv') === 'tais');
+toene('seis: LiHV 4,20 ei ole täis', F.elemendiSeis(4.20, 'lihv') === 'osaline');
+toene('seis: LiPo 4,35 = üle täis', F.elemendiSeis(4.35, 'lipo') === 'yle');
+toene('seis: hoiupinge LiPo 3,85', F.elemendiSeis(3.85, 'lipo') === 'hoiu');
+toene('seis: hoiupinge Li-ion 3,70', F.elemendiSeis(3.70, 'liion') === 'hoiu');
+toene('seis: LiPo 3,50 tühi', F.elemendiSeis(3.50, 'lipo') === 'tyhi');
+toene('seis: Li-ion 3,50 ei ole tühi', F.elemendiSeis(3.50, 'liion') === 'osaline');
+toene('seis: LiPo 3,01 liiga tühi', F.elemendiSeis(3.01, 'lipo') === 'liigatyhi');
+ligi('whoopi vool: 576 mAh 4 min', F.lennuVool(576, 240), 8.64, 1e-9);
+ligi('lennuaeg valemiga: 720 mAh, 8,64 A', F.lennuaeg(720, F.lennuVool(576, 240)), 0.72 * 0.8 / 8.64 * 60, 1e-9);
+toene('aeg 0 → vool teadmata', F.lennuVool(500, 0) === null);
+
 console.log('\n' + (kokku - vigu) + ' / ' + kokku + ' kontrolli korras');
 process.exit(vigu ? 1 : 0);

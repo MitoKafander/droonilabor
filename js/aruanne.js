@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var el = DL.el, nr = DL.nr;
-  var LEHED = [['aku', '1 · Aku'], ['stend', '2 · Tõukejõustend'], ['mass', '3 · Kaalumine'], ['lend', '4 · Hõljumine'], ['tasakaal', '5 · Raskuskese']];
+  var LEHED = [['aku', '1 · Aku'], ['stend', '2 · Tõukejõustend'], ['mass', '3 · Kaalumine'], ['lend', '4 · Hõljumine'], ['tasakaal', '5 · Raskuskese'], ['paris', '6 · Päris akud']];
   var vanaPealkiri = document.title;
 
   function esc(s) {
@@ -81,6 +81,36 @@
     return h;
   }
 
+  function parisAkud() {
+    var a = DL.paris && DL.paris.aruanne ? DL.paris.aruanne() : null;
+    if (!a) return '';
+    var h = '';
+    if (a.pinged.length) {
+      h += '<h3>Mõõdetud pinged</h3><table class="ar-tabel"><thead><tr><th>Aku</th><th>Elementide pinged (V)</th><th class="ar-arv">Kokku V</th>' +
+        '<th class="ar-arv">Keskmine V</th><th class="ar-arv">Vahe mV</th><th>Seis</th></tr></thead><tbody>';
+      a.pinged.forEach(function (r) {
+        h += '<tr><td>' + esc(r.nimi) + (r.number ? ' nr ' + esc(r.number) : '') + '</td><td>' + r.pinged.map(function (u) { return nr(u, 2); }).join(' · ') +
+          '</td><td class="ar-arv">' + nr(r.kokku, 2) + '</td><td class="ar-arv">' + nr(r.keskmine, 2) + '</td><td class="ar-arv">' + nr(r.vahe_mV, 0) + '</td><td>' + esc(r.seis) + '</td></tr>';
+      });
+      h += '</tbody></table><p class="ar-markus">Pinged on õpilase loetud laadija ekraanilt.</p>';
+    }
+    if (a.lennud.length) {
+      h += '<h3>Lennukatsed</h3><table class="ar-tabel"><thead><tr><th>Lend</th><th>Märkus</th><th class="ar-arv">Mahutavus mAh</th><th class="ar-arv">Enne lendu juurde mAh</th>' +
+        '<th class="ar-arv">Lennuaeg</th><th class="ar-arv">Pärast lendu tagasi mAh</th></tr></thead><tbody>';
+      a.lennud.forEach(function (L) {
+        var aeg = '–';
+        if (L.sekundid !== null) {
+          var m = Math.floor(L.sekundid / 60), s = L.sekundid - m * 60;
+          aeg = m + ':' + (s < 10 ? '0' : '') + nr(s, s % 1 ? 1 : 0);
+        }
+        h += '<tr><td>' + L.lend + '</td><td>' + esc(L.markus) + '</td><td class="ar-arv">' + oma(L.mah) + '</td><td class="ar-arv">' + oma(L.juurde) +
+          '</td><td class="ar-arv">' + aeg + '</td><td class="ar-arv">' + oma(L.tagasi) + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    return h;
+  }
+
   function koosta() {
     var lehed = ryhmad(), keha = '', oigeid = 0, kokku = 0;
     LEHED.forEach(function (lp) {
@@ -89,12 +119,13 @@
         L.jrk.forEach(function (gk) {
           var g = L.g[gk];
           g.jrk.forEach(function (k) { kokku++; if (g.k[k].oige) oigeid++; });
-          var pealkiri = (g.kont || 'Ülesanded') + (id === 'mass' ? '' : ' · stend ' + g.s);
+          var pealkiri = (g.kont || 'Ülesanded') + (id === 'mass' || id === 'paris' ? '' : ' · stend ' + g.s);
           osa += '<h3>' + esc(pealkiri) + '</h3>' + kysimusteTabel(g);
         });
       }
       if (id === 'stend') osa += protokoll();
       if (id === 'mass') osa += kaalumine();
+      if (id === 'paris') osa += parisAkud();
       if (osa) keha += '<section class="ar-leht"><h2>' + lp[1] + '</h2>' + osa + '</section>';
     });
     var nimi = (DL.olek.nimi || '').trim();
@@ -141,7 +172,7 @@
   window.addEventListener('afterprint', function () { document.title = vanaPealkiri; });
   el('aruanne-kustuta').addEventListener('click', function () {
     var n = Array.isArray(DL.olek.logi) ? DL.olek.logi.length : 0;
-    if (!n || !window.confirm('Kustutan kõik ' + n + ' kontrollitud vastust? Mõõteprotokoll ja kaalumistabel jäävad alles.')) return;
+    if (!n || !window.confirm('Kustutan kõik ' + n + ' kontrollitud vastust? Mõõteprotokoll, kaalumistabel ja päris akude mõõtmised jäävad alles.')) return;
     DL.olek.logi = []; DL.salvesta(); koosta();
   });
 })();

@@ -1,6 +1,7 @@
 # Droonilabor
 
-Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõud, mass, hõljumine ja raskuskese.
+Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõud, mass, hõljumine, raskuskese
+ja päris akude mõõtmiste arvutused.
 Mõeldud arvutiklassi, kus päris tõukejõustendi ei ole.
 
 **Leht:** https://mitokafander.github.io/droonilabor/
@@ -17,6 +18,7 @@ brauserisse; serverisse ei saadeta midagi.
 | **3 · Kaalumine** | Tabel grammikaaluga kaalutud osade jaoks, võrdlus tootja massiga | osade osakaal kogumassist |
 | **4 · Hõljumine** | Droon lennusaalis: tõukejõud ja raskusjõud, vool, stopper, kulunud mAh | raskusjõud, tõukejõu ja kaalu suhe, hõljumisvool, lennuaeg |
 | **5 · Raskuskese** | Lohistatav aku ja koorem, mootoripaaride koormus | raskuskeskme asukoht, eesmise mootoripaari tõukejõud |
+| **6 · Päris akud** | Päris akude elementide pinged laadija ekraanilt ja whoopi lennukatse (lennuaeg, laadijalt loetud mAh) | aku pinge kokku, keskmine elemendi pinge, elementide vahe, keskmine vool lennul, lennuaeg valemiga |
 
 Vastuseid leht ette ei ütle: õpilane arvutab ise ja leht kontrollib. Teise vale vastuse järel
 annab leht vihje.
@@ -24,7 +26,7 @@ annab leht vihje.
 ## Minu vastused (PDF)
 
 Päises on nupp **Minu vastused (PDF)**. See näitab ühel lehel kõiki kontrollitud vastuseid (iga aku
-oma eraldi), tõukejõustendi mõõteprotokolli ja kaalumistabelit. Kirjuta nimi ja vajuta
+oma eraldi), tõukejõustendi mõõteprotokolli, kaalumistabelit ning päris akude pingeid ja lennukatseid. Kirjuta nimi ja vajuta
 **Salvesta PDF-ina**: avaneb printimise aken, kus vali „Salvesta PDF-ina“ (Windowsis ka
 „Microsoft Print to PDF“). PDF-i saab Teamsi üles laadida.
 
@@ -51,7 +53,8 @@ nagu päris mõõteriistadel.
 - `index.html`, `css/stiil.css`: leht ja kujundus. Väliseid teeke ega faile ei ole.
 - `js/fyysika.js`: andmed ja arvutused (tabel, akud, hõljumine, raskuskese).
 - `js/yld.js`: ühisosa (arvude vormindus, vastuste kontroll, sakid).
-- `js/aku.js`, `stend.js`, `mass.js`, `lend.js`, `tasakaal.js`: üks fail lehe kohta.
+- `js/aku.js`, `stend.js`, `mass.js`, `lend.js`, `tasakaal.js`, `paris.js`: üks fail lehe kohta.
+- `js/aruanne.js`: „Minu vastused (PDF)“.
 - `test/fyysika.test.js`: arvutuste kontroll, `node test/fyysika.test.js`.
 
 Avaldamine: `main` haru juurkaust läheb GitHub Pagesi; iga push uuendab lehte.

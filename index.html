@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Droonilabor</title>
-<meta name="description" content="Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõustend, kaalumine, hõljumine ja raskuskese.">
+<meta name="description" content="Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõustend, kaalumine, hõljumine, raskuskese ja päris akude mõõtmised.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fd1'/%3E%3Cpath d='M5 12h22M16 12v9' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/stiil.css">
 </head>
@@ -19,6 +19,7 @@
       <a href="#mass">3 · Kaalumine</a>
       <a href="#lend">4 · Hõljumine</a>
       <a href="#tasakaal">5 · Raskuskese</a>
+      <a href="#paris">6 · Päris akud</a>
     </nav>
     <label class="stendinr" title="0 = täpselt tootja andmed. Iga teise numbri mootor ja aku erinevad veidi, nagu päris elus.">
       Stend nr <input id="stend-nr" type="number" min="0" max="99" step="1" value="0">
@@ -354,6 +355,83 @@
   </div>
 </section>
 
+<!-- =========================== 6 · PÄRIS AKUD =========================== -->
+<section id="paris" class="leht">
+  <h1>Päris akud</h1>
+  <p class="juhatus">Siin kirjutad üles päris akude mõõtmised: elementide pinged laadija ekraanilt ja whoopi lennukatse. Kõik läheb ka sinu PDF-i (Minu vastused).</p>
+  <div class="ruudustik">
+    <div class="kaart laius-7">
+      <h2>Pinged laadijalt</h2>
+      <div class="valjad">
+        <label for="pa-aku">Aku</label>
+        <div class="rida"><select id="pa-aku"></select></div>
+        <label for="pa-nr">Aku number</label>
+        <div class="rida"><input id="pa-nr" type="text" maxlength="30" autocomplete="off" placeholder="nt kleebise või QR-koodi number" style="width:17em"></div>
+      </div>
+      <h3>Elementide pinged</h3>
+      <p class="markus">Kirjuta pinge kahe kohaga pärast koma, nt 3,85.</p>
+      <div class="pa-elemendid" id="pa-elemendid"></div>
+      <p style="margin-top:10px"><span class="mark" id="pa-seis">–</span></p>
+      <div class="teade hoiatus peida" id="pa-hoiatus"></div>
+      <div id="pa-ylesanded"></div>
+      <div class="nupurida">
+        <button class="nupp pea" type="button" id="pa-salvesta">Salvesta mõõtmine</button>
+        <span class="markus" id="pa-teade" aria-live="polite"></span>
+      </div>
+      <h3>Ühe elemendi pinged</h3>
+      <div class="tabel-kast"><table id="pa-keemia"></table></div>
+      <p class="markus">Maanduda: umbes sellest pingest alates on aeg lend lõpetada. Täpsed piirid annab alati tootja.</p>
+    </div>
+
+    <div class="kaart laius-5">
+      <h2>Minu mõõdetud akud</h2>
+      <div class="tabel-kast">
+        <table id="pa-tabel">
+          <thead><tr><th>Aku, elementide pinged (V) ja seis</th><th>Kokku<br>V</th><th>Keskmine<br>V</th><th>Vahe<br>mV</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="markus">Mida väiksem vahe, seda ühtlasemalt on elemendid laetud.</p>
+      <h3>Kuidas lugeda</h3>
+      <ol class="sammud">
+        <li>Ühenda aku laadijaga nii, nagu õpetaja näitas (põhijuhe ja balansijuhe).</li>
+        <li>Loe ekraanilt iga elemendi pinge. Laadimist ära alusta, kui õpetaja ei öelnud.</li>
+        <li>Kirjuta pinged siia ja kontrolli.</li>
+        <li>Vajuta „Salvesta mõõtmine“ ja võta järgmine aku.</li>
+      </ol>
+      <div class="teade hoiatus">Paistes, mõlkis või katkise juhtmega akut ära ühenda. Näita see õpetajale.</div>
+    </div>
+
+    <div class="kaart">
+      <h2>Whoopi lennukatse</h2>
+      <p class="markus">Õpetaja laeb whoopi aku täis ja lennutab seda, kuni aku on tühi. Kõik kirjutavad samad arvud.</p>
+      <div class="pa-veerud">
+        <div>
+          <div class="valjad">
+            <label for="pa-lend">Lend</label>
+            <div class="rida"><select id="pa-lend"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+            <label for="pa-l-markus">Märkus</label>
+            <div class="rida"><input id="pa-l-markus" type="text" maxlength="60" autocomplete="off" placeholder="nt ilma koormata" style="width:15em"></div>
+            <label for="pa-l-mah">Aku mahutavus</label>
+            <div class="rida"><input id="pa-l-mah" class="pa-arv" type="text" inputmode="decimal" autocomplete="off"> <span class="yhik">mAh</span> <span class="markus">sildilt</span></div>
+            <label for="pa-l-juurde">Enne lendu laeti juurde</label>
+            <div class="rida"><input id="pa-l-juurde" class="pa-arv" type="text" inputmode="decimal" autocomplete="off"> <span class="yhik">mAh</span> <span class="markus">hoiupingelt täis, laadija näit</span></div>
+            <label for="pa-l-min">Lennuaeg</label>
+            <div class="rida"><input id="pa-l-min" class="pa-arv pa-lyhike" type="text" inputmode="decimal" autocomplete="off" aria-label="Lennuaeg, minutid"> <span class="yhik">min</span>
+              <input id="pa-l-s" class="pa-arv pa-lyhike" type="text" inputmode="decimal" autocomplete="off" aria-label="Lennuaeg, sekundid"> <span class="yhik">s</span></div>
+            <label for="pa-l-tagasi">Pärast lendu laeti tagasi</label>
+            <div class="rida"><input id="pa-l-tagasi" class="pa-arv" type="text" inputmode="decimal" autocomplete="off"> <span class="yhik">mAh</span> <span class="markus">tühjast täis, laadija näit</span></div>
+          </div>
+        </div>
+        <div>
+          <div id="pa-lend-ylesanded"></div>
+          <p class="markus" id="pa-lend-aeg"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <!-- ============================== MINU VASTUSED ============================== -->
@@ -380,6 +458,7 @@
       <li>Akude mahutavus, pinge, C-arv ja energia on akude siltidelt. Aku sisetakistus on hinnanguline mudel, päris akul sõltub see vanusest ja temperatuurist.</li>
       <li>Hõljumise leht eeldab, et pinge on sama mis tootja katses. Päris akuga langeb pinge lennu ajal ja tõukejõud väheneb.</li>
       <li>Lennuaja arvutus arvestab ainult mootorite voolu ja 80% aku mahutavusest.</li>
+      <li>Lehel „Päris akud“ on sinu enda mõõdetud arvud. Leht kontrollib ainult arvutusi, mitte seda, kas mõõtsid õigesti.</li>
     </ul>
   </details>
 </footer>
@@ -391,6 +470,7 @@
 <script src="js/mass.js"></script>
 <script src="js/lend.js"></script>
 <script src="js/tasakaal.js"></script>
+<script src="js/paris.js"></script>
 <script src="js/aruanne.js"></script>
 <script>DL.kaivita();</script>
 </body>

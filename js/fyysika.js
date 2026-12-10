@@ -170,12 +170,44 @@
     return { ees: ees, taga: mass_g - ees };
   }
 
+  /* Päris aku: elementide pinged laadija ekraanilt (V). null, kui mõni pinge puudub. */
+  function elemendid(pinged) {
+    if (!pinged || !pinged.length) return null;
+    var kokku = 0, min = Infinity, max = -Infinity;
+    for (var i = 0; i < pinged.length; i++) {
+      var u = Number(pinged[i]);
+      if (!isFinite(u) || !(u > 0)) return null;
+      kokku += u;
+      if (u < min) min = u;
+      if (u > max) max = u;
+    }
+    return { n: pinged.length, kokku: kokku, keskmine: kokku / pinged.length, min: min, max: max, vahe_mV: (max - min) * 1000 };
+  }
+
+  /* Ühe elemendi pinge → aku seis (sama loogika mis lehe 1 liuguril, lisaks „üle täis“, kui pinge on suurem kui täis element). */
+  function elemendiSeis(u, keemia) {
+    var k = KEEMIA[keemia] || KEEMIA.lipo;
+    if (u > k.tais + 0.03) return 'yle';
+    if (u >= k.tais - 0.02) return 'tais';
+    if (u <= k.min + 0.02) return 'liigatyhi';
+    if (u <= k.maandu) return 'tyhi';
+    if (Math.abs(u - k.hoiu) <= 0.04) return 'hoiu';
+    return 'osaline';
+  }
+
+  /* Keskmine vool lennul (A): akusse tagasi laetud mAh ja lennuaeg sekundites. */
+  function lennuVool(mAh, sekundid) {
+    if (!(sekundid > 0) || !(mAh >= 0)) return null;
+    return mAh / 1000 / (sekundid / 3600);
+  }
+
   return {
     G: G, TABEL: TABEL, KEEMIA: KEEMIA, KOOLI_AKUD: KOOLI_AKUD,
     piira: piira, interp: interp, mulberry32: mulberry32,
     stendiTegurid: stendiTegurid, mootor: mootor, gaasToukejoule: gaasToukejoule,
     holjumine: holjumine, maxToukejoud: maxToukejoud, toukejouKaaluSuhe: toukejouKaaluSuhe,
     raskusjoud: raskusjoud, lennuaeg: lennuaeg, pakk: pakk, klemmipinge: klemmipinge,
-    raskuskese: raskuskese, paarid: paarid
+    raskuskese: raskuskese, paarid: paarid,
+    elemendid: elemendid, elemendiSeis: elemendiSeis, lennuVool: lennuVool
   };
 });
