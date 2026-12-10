@@ -238,7 +238,7 @@ DL.moodul('paris', (function () {
     W.vool = DL.kontroll(ly, { kysimus: 'Keskmine vool lennul', yhik: 'A', koht: 2, rel: 0.02, kontekst: lennuKontekst,
       oige: function () { return vool(lend()); },
       puudub: function () { return sekundid(lend()) === null ? 'Kirjuta enne lennuaeg.' : 'Kirjuta enne, mitu mAh laeti pärast lendu tagasi.'; },
-      vihje: 'I = Q ÷ t. Q amprtundides (mAh ÷ 1000), aeg tundides (sekundid ÷ 3600).' });
+      vihje: 'I = Q ÷ t. Q ampertundides (mAh ÷ 1000), aeg tundides (sekundid ÷ 3600).' });
     W.kasutas = DL.kontroll(ly, { kysimus: 'Mitu protsenti mahutavusest lend ära kasutas?', yhik: '%', koht: 0, rel: 0, abs: 0.6, kontekst: lennuKontekst,
       oige: function () { var L = lend(), c = mahutavus(L), q = lArv(L.tagasi); return c === null || q === null ? null : q / c * 100; },
       puudub: function () { return mahutavus(lend()) === null ? 'Kirjuta enne aku mahutavus.' : 'Kirjuta enne, mitu mAh laeti pärast lendu tagasi.'; },
