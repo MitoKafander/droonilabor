@@ -106,7 +106,7 @@ DL.moodul('stend', (function () {
         return '<tr data-i="' + i + '"><td>' + (i + 1) + '</td><td>' + r.stend + '</td><td>' + nr(r.gaas, 0) + '</td><td>' + nr(r.U, 2) + '</td><td>' + nr(r.I, 2) +
           '</td><td>' + nr(r.F, 0) + '</td><td>' + nr(r.rpm, 0) + '</td>' +
           '<td><input class="vastus ' + hinne(r.P, oigeP(r), 0.01) + '" data-v="P" type="text" inputmode="decimal" autocomplete="off" aria-label="Võimsus, rida ' + (i + 1) + '" value="' + (r.P || '') + '"' + pv + '></td>' +
-          '<td><input class="vastus ' + hinne(r.S, oigeS(r), 0.02) + '" data-v="S" type="text" inputmode="decimal" autocomplete="off" aria-label="Saagis, rida ' + (i + 1) + '" value="' + (r.S || '') + '"' + sv + '></td>' +
+          '<td><input class="vastus ' + hinne(r.S, oigeS(r), 0.02) + '" data-v="S" type="text" inputmode="decimal" autocomplete="off" aria-label="Tõhusus, rida ' + (i + 1) + '" value="' + (r.S || '') + '"' + sv + '></td>' +
           '<td><button class="nupp vaike" type="button" data-kustuta="' + i + '" aria-label="Kustuta rida ' + (i + 1) + '">×</button></td></tr>';
       }).join('');
     }
@@ -129,7 +129,7 @@ DL.moodul('stend', (function () {
   }
 
   function tabelTekstina(eraldaja) {
-    var pais = ['Nr', 'Stend', 'Gaas (%)', 'Pinge U (V)', 'Vool I (A)', 'Tõukejõud F (g)', 'Pöörded n (p/min)', 'Võimsus P (W)', 'Saagis F/P (g/W)'];
+    var pais = ['Nr', 'Stend', 'Gaas (%)', 'Pinge U (V)', 'Vool I (A)', 'Tõukejõud F (g)', 'Pöörded n (p/min)', 'Võimsus P (W)', 'Tõhusus F/P (g/W)'];
     function arv(x, k) { return x.toFixed(k).replace('.', ','); }
     function oma(s) { var x = DL.loe(s); return isNaN(x) ? '' : String(x).replace('.', ','); }
     var read = o.read.map(function (r, i) {
