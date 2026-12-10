@@ -41,7 +41,7 @@ DL.moodul('mass', (function () {
   var W_READ = [
     { id: 'whoop', nimi: 'Whoop ilma akuta (kokku pandud)', tootja: 48 },
     { id: 'aku', nimi: 'Aku HGLRC 2S 720 mAh', tootja: null },
-    { id: 'koorem', nimi: 'Koorem: kaks 2-eurost münti', tootja: 17 },
+    { id: 'koorem', nimi: 'Koorem: lennu 2 ese', tootja: null, tyhi: '–' },
     { id: 'raam', nimi: 'Varuosa: raam Petrel 85', tootja: 12.3 },
     { id: 'mootor', nimi: 'Varuosa: mootor 1202.5 (üks)', tootja: 4.47 },
     { id: 'prop', nimi: 'Varuosa: propeller 2" (üks)', tootja: 0.5 }
@@ -60,7 +60,7 @@ DL.moodul('mass', (function () {
   function wJoonista() {
     el('wk-tabel').querySelector('tbody').innerHTML = W_READ.map(function (r) {
       return '<tr><td class="vasak">' + r.nimi + '</td>' +
-        '<td>' + (r.tootja === null ? '<span class="markus">ei avalda</span>' : nr(r.tootja, kohti(r.tootja))) + '</td>' +
+        '<td>' + (r.tootja === null ? '<span class="markus">' + (r.tyhi || 'ei avalda') + '</span>' : nr(r.tootja, kohti(r.tootja))) + '</td>' +
         '<td><input type="text" inputmode="decimal" autocomplete="off" data-w="' + r.id + '" aria-label="' + r.nimi.replace(/"/g, '&quot;') + ', kaalutud grammi" value="' + vark(w.k[r.id]) + '" style="width:5.6em;text-align:right"></td>' +
         '<td data-we="' + r.id + '"></td></tr>';
     }).join('');
