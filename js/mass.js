@@ -40,7 +40,7 @@ DL.moodul('mass', (function () {
   var w;   // DL.olek.whoopkaal = { k: { whoop, aku, koorem, raam, mootor, prop } } (kaalutud grammid tekstina)
   var W_READ = [
     { id: 'whoop', nimi: 'Whoop ilma akuta (kokku pandud)', tootja: 48 },
-    { id: 'aku', nimi: 'Aku HGLRC 2S 720 mAh', tootja: null },
+    { id: 'aku', nimi: 'Aku HGLRC 2S 720 mAh', tootja: 35 },   // ~35 g edasimüüja fpv24 (HGLRC 5,47 Wh, A30 pistikuga versioon); HGLRC ise teksti ei avalda
     { id: 'koorem', nimi: 'Koorem: lennu 2 ese', tootja: null, tyhi: '–' },
     { id: 'raam', nimi: 'Varuosa: raam Petrel 85', tootja: 12.3 },
     { id: 'mootor', nimi: 'Varuosa: mootor 1202.5 (üks)', tootja: 4.47 },
