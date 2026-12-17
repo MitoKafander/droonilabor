@@ -19,6 +19,7 @@ brauserisse; serverisse ei saadeta midagi.
 | **4 · Kaalumine** | Tabel grammikaaluga kaalutud osade jaoks, võrdlus tootja massiga | osade osakaal kogumassist |
 | **5 · Hõljumine** | Droon lennusaalis: tõukejõud ja raskusjõud, vool, stopper, kulunud mAh | raskusjõud, tõukejõu ja kaalu suhe, hõljumisvool, lennuaeg |
 | **6 · Raskuskese** | Lohistatav aku ja koorem, mootoripaaride koormus | raskuskeskme asukoht, eesmise mootoripaari tõukejõud |
+| **7 · Valik** | Kooli droon eri akudega (LiPo ja Li-ion mudelakud või oma aku), võrdlustabel ja graafik; mootori KV ja ESC | lennumass, tõukejõu ja kaalu suhe, hõljumisaeg, aku suurim vool, pöörded ilma koormata, ESC varu |
 
 Vastuseid leht ette ei ütle: õpilane arvutab ise ja leht kontrollib. Teise vale vastuse järel
 annab leht vihje.

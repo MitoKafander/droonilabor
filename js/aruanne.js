@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var el = DL.el, nr = DL.nr;
-  var LEHED = [['aku', '1 · Aku'], ['paris', '2 · Päris akud'], ['stend', '3 · Tõukejõustend'], ['mass', '4 · Kaalumine'], ['lend', '5 · Hõljumine'], ['tasakaal', '6 · Raskuskese']];
+  var LEHED = [['aku', '1 · Aku'], ['paris', '2 · Päris akud'], ['stend', '3 · Tõukejõustend'], ['mass', '4 · Kaalumine'], ['lend', '5 · Hõljumine'], ['tasakaal', '6 · Raskuskese'], ['valik', '7 · Valik']];
   var vanaPealkiri = document.title;
 
   function esc(s) {

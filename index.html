@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Droonilabor</title>
-<meta name="description" content="Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõustend, kaalumine, hõljumine, raskuskese ja päris akude mõõtmised.">
+<meta name="description" content="Virtuaalne labor drooni füüsika õppimiseks: aku, tõukejõustend, kaalumine, hõljumine, raskuskese, päris akude mõõtmised ning aku ja mootori valik.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d5fd1'/%3E%3Cpath d='M5 12h22M16 12v9' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/stiil.css">
 </head>
@@ -20,6 +20,7 @@
       <a href="#mass">4 · Kaalumine</a>
       <a href="#lend">5 · Hõljumine</a>
       <a href="#tasakaal">6 · Raskuskese</a>
+      <a href="#valik">7 · Valik</a>
     </nav>
     <label class="stendinr" title="0 = täpselt tootja andmed. Iga teise numbri mootor ja aku erinevad veidi, nagu päris elus.">
       Stend nr <input id="stend-nr" type="number" min="0" max="99" step="1" value="0">
@@ -444,6 +445,73 @@
   </div>
 </section>
 
+<!-- ============================ 7 · VALIK ============================ -->
+<section id="valik" class="leht">
+  <h1>Aku ja mootori valik</h1>
+  <p class="juhatus">Suurem aku annab rohkem energiat, aga teeb drooni raskemaks. Arvuta eri akudega hõljumisaeg ja vaata, millega lendab droon kõige kauem ja milline aku lubab täisgaasi.</p>
+  <div class="ruudustik">
+    <div class="kaart laius-5">
+      <h2>Droon ja aku</h2>
+      <div class="valjad">
+        <label for="va-kere">Mass ilma akuta</label>
+        <div class="rida"><input id="va-kere" type="number" min="100" max="6000" step="1"> <span class="yhik">g</span></div>
+        <label for="va-aku">Aku</label>
+        <div class="rida"><select id="va-aku"></select></div>
+      </div>
+      <div class="valjad peida" id="va-oma" style="margin-top:8px">
+        <label for="va-oma-mah">Mahutavus</label>
+        <div class="rida"><input id="va-oma-mah" type="number" min="100" max="30000" step="50"> <span class="yhik">mAh</span></div>
+        <label for="va-oma-mass">Aku mass</label>
+        <div class="rida"><input id="va-oma-mass" type="number" min="10" max="4000" step="1"> <span class="yhik">g</span></div>
+        <label for="va-oma-c">C-arv</label>
+        <div class="rida"><input id="va-oma-c" type="number" min="1" max="300" step="1"></div>
+      </div>
+      <p class="markus" id="va-akuinfo"></p>
+      <p class="markus">557 g = kooli 7-tolline droon ilma akuta (tootja massid, nagu lehel 5). Kõik akud on 6S, sest mootor on 6S jaoks. Akude massid on mudel kooli akude järgi, mitte poe andmed.</p>
+    </div>
+
+    <div class="kaart laius-7">
+      <h2>Näidud</h2>
+      <div class="naidikud">
+        <div class="naidik"><span class="nimi">Tõukejõud täisgaasil</span><span class="arv" id="va-ftais">0</span><span class="yh">g</span></div>
+        <div class="naidik"><span class="nimi">Mootorite vool täisgaasil</span><span class="arv" id="va-itais">0</span><span class="yh">A</span></div>
+        <div class="naidik" id="va-gaas-kast"><span class="nimi">Hõljumisgaas</span><span class="arv" id="va-gaas">0</span><span class="yh">%</span></div>
+        <div class="naidik"><span class="nimi">Hõljumisvool</span><span class="arv" id="va-i">0</span><span class="yh">A</span></div>
+      </div>
+      <p class="markus" style="margin-top:8px">Tõukejõud ja vool on nelja mootori peale kokku. Hõljumisgaas ja hõljumisvool on arvutatud nagu lehel 5, ilma lennutamata.</p>
+      <div class="teade peida" id="va-teade"></div>
+    </div>
+
+    <div class="kaart laius-7">
+      <h2>Arvuta ja kontrolli</h2>
+      <div id="va-ylesanded"></div>
+    </div>
+    <div class="kaart laius-5">
+      <h2>Mõtle</h2>
+      <ol class="sammud">
+        <li>Arvuta vähemalt kolm LiPot ja kolm Li-ioni. Millise akuga hõljub droon kõige kauem?</li>
+        <li>Mis juhtub, kui võtad sama tüüpi veel suurema aku? Miks?</li>
+        <li>Millised akud lubavad täisgaasi? Millised ei luba ja miks?</li>
+        <li>Vali aku pikaks vaatluslennuks ja aku kiireks lennuks. Põhjenda arvudega.</li>
+      </ol>
+    </div>
+
+    <div class="kaart">
+      <h2>Minu võrdlus</h2>
+      <div class="graafik va-graafik" id="va-graafik"></div>
+      <div class="tabel-kast" style="margin-top:14px"><table id="va-tabel"></table></div>
+      <p class="markus">Rida lisandub, kui hõljumisaeg on õigesti arvutatud. Täidetud ring graafikul: aku lubab täisgaasi. Tühi ring: ei luba.</p>
+      <div class="nupurida"><button class="nupp vaike" type="button" id="va-tyhjenda">Tühjenda tabel</button></div>
+    </div>
+
+    <div class="kaart">
+      <h2>Mootor</h2>
+      <p class="markus">Tõukejõustendi mootor: <b>2807 1300KV</b> (staator 28 mm laiune ja 7 mm kõrge, 1300 pööret minutis iga volti kohta ilma koormata), propeller 7 tolli, aku 6S. Kooli droonil on 2808 1100KV.</p>
+      <div id="va-mootor-ylesanded"></div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <!-- ============================== MINU VASTUSED ============================== -->
@@ -470,6 +538,7 @@
       <li>Akude mahutavus, pinge, C-arv ja energia on akude siltidelt. Aku sisetakistus on hinnanguline mudel, päris akul sõltub see vanusest ja temperatuurist.</li>
       <li>Hõljumise leht eeldab, et pinge on sama mis tootja katses. Päris akuga langeb pinge lennu ajal ja tõukejõud väheneb.</li>
       <li>Lennuaja arvutus arvestab ainult mootorite voolu ja 80% aku mahutavusest.</li>
+      <li>Lehe „Valik“ akud on mudel: LiPo mass on võrdeline mahutavusega nagu kooli CNHL-il (239 g / 1400 mAh, 150C), Li-ion nagu kooli PILOTIXil (4000 mAh elemendid, 901 g / 8000 mAh, 10C). Poe akude massid ja C-arvud on teised.</li>
       <li>Lehel „Päris akud“ on sinu enda mõõdetud arvud. Leht kontrollib ainult arvutusi, mitte seda, kas mõõtsid õigesti.</li>
     </ul>
   </details>
@@ -483,6 +552,7 @@
 <script src="js/lend.js"></script>
 <script src="js/tasakaal.js"></script>
 <script src="js/paris.js"></script>
+<script src="js/valik.js"></script>
 <script src="js/aruanne.js"></script>
 <script>DL.kaivita();</script>
 </body>

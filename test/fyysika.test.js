@@ -107,5 +107,21 @@ ligi('whoopi vool: 576 mAh 4 min', F.lennuVool(576, 240), 8.64, 1e-9);
 ligi('lennuaeg valemiga: 720 mAh, 8,64 A', F.lennuaeg(720, F.lennuVool(576, 240)), 0.72 * 0.8 / 8.64 * 60, 1e-9);
 toene('aeg 0 → vool teadmata', F.lennuVool(500, 0) === null);
 
+// Leht 7: aku valik (mudelakud kooli akude järgi, kooli droon 557 g)
+function vAku(id) { return F.VALIKU_AKUD.filter(function (a) { return a.id === id; })[0]; }
+ligi('valik: kooli CNHL 239 g', vAku('lipo1400').mass, 239);
+ligi('valik: kooli PILOTIX 901 g', vAku('liion2p').mass, 901);
+ligi('valik: LiPo 2200 mass', vAku('lipo2200').mass, Math.round(2200 * 239 / 1400));
+var vC = F.akuValik(557, vAku('lipo1400')), vP = F.akuValik(557, vAku('liion2p'));
+ligi('valik CNHL = leht 5 hõljumisaeg', vC.aeg, F.lennuaeg(1400, F.holjumine(796).I_kokku), 1e-9);
+ligi('valik PILOTIX hõljumisaeg ≈ 31,5', vP.aeg, 31.5, 0.05);
+ligi('valik PILOTIX suurim vool 80 A', vP.imax, 80, 1e-9);
+ligi('valik täisgaasi vool 4 × 46,76', vP.itais, 4 * 46.76, 1e-9);
+var lipoAjad = F.VALIKU_AKUD.filter(function (a) { return a.seeria === 'lipo'; }).map(function (a) { return F.akuValik(557, a).aeg; });
+toene('valik: LiPo aeg kasvab mahutavusega', lipoAjad.every(function (t, i) { return i === 0 || t > lipoAjad[i - 1]; }));
+toene('valik: LiPo 8000 annab < 2 min rohkem kui 6000', lipoAjad[11] - lipoAjad[10] < 2);
+var ionAjad = [1, 2, 3, 4, 5, 6].map(function (P) { return F.akuValik(557, vAku('liion' + P + 'p')).aeg; });
+toene('valik: Li-ion tipp 4P juures, siis lüheneb', ionAjad[3] > ionAjad[2] && ionAjad[4] < ionAjad[3] && ionAjad[5] < ionAjad[4]);
+
 console.log('\n' + (kokku - vigu) + ' / ' + kokku + ' kontrolli korras');
 process.exit(vigu ? 1 : 0);

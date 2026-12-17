@@ -201,8 +201,37 @@
     return mAh / 1000 / (sekundid / 3600);
   }
 
+  /* Leht 7 (aku valik): mudelakud kooli akude järgi. Kõik 6S, sest mootoritabel on 6S kohta.
+   * LiPo = sama tüüp nagu kooli CNHL (239 g / 1400 mAh, 150C), Li-ion = nagu kooli PILOTIX
+   * (4000 mAh elemendid, 901 g / 8000 mAh, 10C). Mass on võrdeline mahutavusega: see on mudel, mitte poe andmed. */
+  var LIPO_G_MAH = 239 / 1400, LIION_G_MAH = 901 / 8000;
+  var VALIKU_AKUD = (function () {
+    var a = [];
+    [650, 850, 1100, 1300, 1400, 1800, 2200, 3000, 4000, 5000, 6000, 8000].forEach(function (q) {
+      var kool = q === 1400;
+      a.push({ id: 'lipo' + q, nimi: 'LiPo 6S ' + q + ' mAh' + (kool ? ' (kooli CNHL)' : ''), seeria: 'lipo',
+        mAh: q, mass: kool ? 239 : Math.round(q * LIPO_G_MAH), C: 150 });
+    });
+    for (var P = 1; P <= 6; P++) {
+      a.push({ id: 'liion' + P + 'p', nimi: 'Li-ion 6S' + P + 'P ' + (P * 4000) + ' mAh' + (P === 2 ? ' (kooli PILOTIX)' : ''), seeria: 'liion',
+        mAh: P * 4000, mass: P === 2 ? 901 : Math.round(P * 4000 * LIION_G_MAH), C: 10 });
+    }
+    return a;
+  })();
+
+  /* Ühe aku valiku arvud: lennumass, suhe, hõljumine, hõljumisaeg (80%), aku suurim vool, mootorite vool täisgaasil. */
+  function akuValik(kere_g, aku, teg) {
+    var m = kere_g + aku.mass, h = holjumine(m, teg);
+    return {
+      m: m, tw: toukejouKaaluSuhe(m, teg), h: h,
+      aeg: h ? lennuaeg(aku.mAh, h.I_kokku) : null,
+      imax: aku.C * aku.mAh / 1000,
+      itais: 4 * mootor(100, teg).I
+    };
+  }
+
   return {
-    G: G, TABEL: TABEL, KEEMIA: KEEMIA, KOOLI_AKUD: KOOLI_AKUD,
+    G: G, TABEL: TABEL, KEEMIA: KEEMIA, KOOLI_AKUD: KOOLI_AKUD, VALIKU_AKUD: VALIKU_AKUD, akuValik: akuValik,
     piira: piira, interp: interp, mulberry32: mulberry32,
     stendiTegurid: stendiTegurid, mootor: mootor, gaasToukejoule: gaasToukejoule,
     holjumine: holjumine, maxToukejoud: maxToukejoud, toukejouKaaluSuhe: toukejouKaaluSuhe,
