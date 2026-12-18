@@ -128,7 +128,7 @@ DL.moodul('valik', (function () {
       grupp[g[0]] = document.createElement('optgroup'); grupp[g[0]].label = g[1]; valik.appendChild(grupp[g[0]]);
     });
     F.VALIKU_AKUD.forEach(function (a) { grupp[a.seeria].appendChild(new Option(a.nimi + ' · ' + a.mass + ' g', a.id)); });
-    var og = document.createElement('optgroup'); og.label = 'Oma aku'; og.appendChild(new Option('Oma aku (sisesta sildi andmed)', 'oma')); valik.appendChild(og);
+    var og = document.createElement('optgroup'); og.label = 'Oma aku'; og.appendChild(new Option('Oma aku (mahutavus, mass, C-arv)', 'oma')); valik.appendChild(og);
     valik.addEventListener('change', function () { o.akuId = valik.value; muutus(); });
 
     function arvuvali(id, min, max, kuiMuutub) {
