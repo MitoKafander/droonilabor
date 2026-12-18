@@ -74,13 +74,19 @@ DL.moodul('mass', (function () {
     var puudub = 'Kaalu enne whoop ilma akuta ja aku.';
     wKontrollid = [
       DL.kontroll(host, { kysimus: 'Whoopi lennumass (whoop + aku)', yhik: 'g', koht: 1, abs: 0.06, rel: 0, kontekst: 'Whoop',
-        oige: wLennumass, puudub: puudub, vihje: 'Liida kaalutud whoop ja kaalutud aku.' }),
+        oige: wLennumass, puudub: puudub, vihje: 'Liida kaalutud whoop ja kaalutud aku.',
+        lahendus: function () { return ['lennumass = whoop ilma akuta + aku', DL.nrl(wArv('whoop'), 2) + ' g + ' + DL.nrl(wArv('aku'), 2) + ' g = <b>' + DL.nrl(wLennumass(), 2) + ' g</b>',
+          'Miks: lendab whoop koos akuga, seega tõukejõud peab tõstma mõlemat.']; } }),
       DL.kontroll(host, { kysimus: 'Mitu protsenti lennumassist on aku?', yhik: '%', koht: 0, abs: 0.6, rel: 0, kontekst: 'Whoop',
         oige: function () { var m = wLennumass(), a = wArv('aku'); return m && a !== null ? a / m * 100 : null; },
-        puudub: puudub, vihje: 'aku ÷ lennumass × 100' }),
+        puudub: puudub, vihje: 'aku ÷ lennumass × 100',
+        lahendus: function () { var m = wLennumass(), a = wArv('aku'); return ['% = aku ÷ lennumass × 100', DL.nrl(a, 2) + ' ÷ ' + DL.nrl(m, 2) + ' × 100 = <b>' + nr(a / m * 100, 0) + ' %</b>',
+          'Miks: aku on drooni üks raskemaid osi. Mida suurem osa massist on aku, seda rohkem energiat grammi kohta, aga seda raskem on droon.']; } }),
       DL.kontroll(host, { kysimus: 'Mitu protsenti raskem on whoop koormaga?', yhik: '%', koht: 0, abs: 0.6, rel: 0, kontekst: 'Whoop',
         oige: function () { var m = wLennumass(), k = wArv('koorem'); return m && k !== null ? k / m * 100 : null; },
-        puudub: 'Kaalu enne whoop, aku ja koorem.', vihje: 'koorem ÷ lennumass × 100' })
+        puudub: 'Kaalu enne whoop, aku ja koorem.', vihje: 'koorem ÷ lennumass × 100',
+        lahendus: function () { var m = wLennumass(), k = wArv('koorem'); return ['% = koorem ÷ lennumass (ilma koormata) × 100', DL.nrl(k, 2) + ' ÷ ' + DL.nrl(m, 2) + ' × 100 = <b>' + nr(k / m * 100, 0) + ' %</b>',
+          'Miks: võrdlus käib lennuga 1 (ilma koormata). Selle protsendi järgi saab võrrelda, kas lennuaeg lühenes rohkem või vähem, kui mass kasvas.']; } })
     ];
   }
 

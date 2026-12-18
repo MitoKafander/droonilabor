@@ -148,30 +148,47 @@ DL.moodul('valik', (function () {
     });
 
     var y = el('va-ylesanded');
+    function ahV() { return DL.nrl(aku().mAh / 1000) + ' Ah'; }
     K.m = DL.kontroll(y, { kysimus: 'Lennumass (droon ilma akuta + aku)', yhik: 'g', koht: 0, rel: 0, abs: 1,
       oige: function () { return arvuta().m; },
+      lahendus: function () { var a = aku(); return ['lennumass = mass ilma akuta + aku mass', nr(o.kere, 0) + ' + ' + nr(a.mass, 0) + ' = <b>' + nr(o.kere + a.mass, 0) + ' g</b>',
+        'Miks: suurem aku annab rohkem energiat, aga see kõik tuleb ka üles tõsta.']; },
       vihje: 'Liida drooni mass ilma akuta ja aku mass.' });
     K.tw = DL.kontroll(y, { kysimus: 'Tõukejõu ja kaalu suhe täisgaasil', yhik: '', koht: 2, rel: 0.03,
       oige: function () { return arvuta().tw; },
+      lahendus: function () { var r = arvuta(), fm = F.maxToukejoud(DL.teg()); return ['suhe = tõukejõud täisgaasil (näit) ÷ lennumass', nr(fm, 0) + ' g ÷ ' + nr(r.m, 0) + ' g = <b>' + nr(r.tw, 2) + '</b>',
+        'Miks: rusikareegel on vähemalt 2, siis jääb juhtimiseks ja tuule vastu varu. Raskema akuga suhe väheneb.']; },
       vihje: 'Näit „Tõukejõud täisgaasil“ ÷ lennumass. Mõlemad grammides.' });
     K.aeg = DL.kontroll(y, { kysimus: 'Hõljumisaeg, kui kasutada tohib 80% mahutavusest', yhik: 'min', koht: 1, rel: 0.05,
       oige: function () { return arvuta().aeg; },
       puudub: 'Nii raske droon ei tõuse.',
       kuiOige: lisaRida,
+      lahendus: function () { var r = arvuta(); return ['t = Q × 0,8 ÷ I × 60 (I = näit „Hõljumisvool“)',
+        nr(aku().mAh, 0) + ' mAh = ' + ahV() + ' → ' + ahV() + ' × 0,8 ÷ ' + nr(r.h.I_kokku, 2) + ' A × 60 = <b>' + nr(r.aeg, 1) + ' min</b>',
+        'Näidikul on vool ühe komakohaga (' + nr(r.h.I_kokku, 1) + ' A). Sellega tuleb ' + nr(aku().mAh / 1000 * 0.8 / Number(r.h.I_kokku.toFixed(1)) * 60, 1) + ' min, leht lubab ±5 %.',
+        'Miks: mahutavus kasvab, aga raskem droon vajab rohkem gaasi ja voolu. Sellepärast lend pikeneb üha vähem ja lõpuks lüheneb.']; },
       vihje: 't = Q × 0,8 ÷ I × 60. Q on mahutavus amprit-tundides (mAh ÷ 1000), I on näit „Hõljumisvool“.' });
     K.imax = DL.kontroll(y, { kysimus: 'Suurim vool, mida see aku lubab', yhik: 'A', koht: 0, rel: 0.01,
       oige: function () { return arvuta().imax; },
       kuiOige: function () { joonistaVordlus(); },
+      lahendus: function () { var a = aku(), r = arvuta(); return ['I = C-arv × Q (amprit-tundides)', nr(a.C, 0) + ' × ' + ahV() + ' = <b>' + nr(r.imax, 0) + ' A</b>',
+        'Mootorid täisgaasil: ' + nr(r.itais, 0) + ' A → ' + (r.imax >= r.itais ? 'aku lubab täisgaasi ✓' : 'aku ei luba täisgaasi ✗'),
+        'Miks: LiPo C-arv on suur (palju voolu), Li-ioni oma väike (palju energiat, vähe voolu). Väike LiPo ei anna täisgaasi, sest tal on vähe ampertunde.']; },
       vihje: 'I = C-arv × mahutavus amprit-tundides. Võrdle seda näiduga „Mootorite vool täisgaasil“.' });
 
     var ym = el('va-mootor-ylesanded');
     K.kv = DL.kontroll(ym, { kysimus: 'Mitu pööret minutis teeks see mootor 6S aku nimipingel ilma propellerita?', yhik: 'p/min', koht: 0, rel: 0.01,
       kontekst: 'mootor 2807 1300KV, aku 6S',
       oige: function () { return KV * U_NIM; },
+      lahendus: function () { return ['pöörded = KV × pinge', '6S nimipinge: 6 × 3,7 V = 22,2 V', nr(KV, 0) + ' × 22,2 = <b>' + nr(KV * U_NIM, 0) + ' p/min</b>',
+        'Miks: KV = pöördeid minutis iga volti kohta ilma koormata. Propelleriga pöörleb mootor aeglasemalt: tootja tabelis täisgaasil ' + nr(F.TABEL.rpm[8], 0) + ' p/min. Kooli 1100KV mootoril: 1100 × 22,2 = ' + nr(1100 * U_NIM, 0) + ' p/min.']; },
       vihje: 'Pöörded = KV × pinge. 6S nimipinge = 6 × 3,7 V.' });
     K.esc = DL.kontroll(ym, { kysimus: 'Kooli kiirusregulaator (ESC) lubab 60 A mootori kohta. Mitu amprit jääb varu, kui üks mootor on täisgaasil?', yhik: 'A', koht: 1, rel: 0, abs: 0.3,
       kontekst: 'mootor 2807 1300KV, ESC 60 A',
       oige: function () { return 60 - F.mootor(100, DL.teg()).I; },
+      lahendus: function () { var i1 = F.mootor(100, DL.teg()).I; return ['varu = 60 A − ühe mootori vool täisgaasil',
+        'Ühe mootori vool: ' + nr(4 * i1, 1) + ' A ÷ 4 = ' + nr(i1, 2) + ' A (näit „Mootorite vool täisgaasil“ ÷ 4)', '60 − ' + nr(i1, 2) + ' = <b>' + nr(60 - i1, 1) + ' A</b>',
+        'Miks: iga mootori jaoks on ESC-s oma kanal, mis peab vastu ühe mootori voolule. Aku peab andma kõigi nelja voolu korraga.']; },
       vihje: 'Ühe mootori vool täisgaasil on näit „Mootorite vool täisgaasil“ ÷ 4 (või tõukejõustendi 100% rida).' });
 
     vormi(); naita(); joonistaVordlus();

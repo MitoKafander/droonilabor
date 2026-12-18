@@ -18,6 +18,12 @@ DL.moodul('aku', (function () {
     var m = p.I_max ? Math.ceil(p.I_max * 1.25) : Math.ceil(40 * p.Q_mAh / 1000);
     return F.piira(m, 10, 250);
   }
+  function ah() { return DL.nrl(pakk().Q_mAh / 1000) + ' Ah'; }
+  function qRida() { var p = pakk(); return 'Q = ' + (o.P > 1 ? o.P + ' × ' + nr(o.mah, 0) + ' mAh = ' : '') + nr(p.Q_mAh, 0) + ' mAh = ' + ah(); }
+  function koormusNait() {          // sama arvutus mis joonistaKoormus(): näidikul on U kahe komakohaga
+    var I = o.koormus > 0 ? o.koormus : soojusVool(), U0 = o.S * o.uel, R = sisetakistus();
+    return { I: I, U0: U0, U: F.klemmipinge(U0, I, R), R: R, liugurNullis: !(o.koormus > 0) };
+  }
   function soojusVool() {                                                      // ümmargune vool soojuse ülesande jaoks
     var m = koormusMax() * 0.5;
     return m >= 20 ? Math.round(m / 10) * 10 : Math.max(2, Math.round(m / 2) * 2);
@@ -196,6 +202,7 @@ DL.moodul('aku', (function () {
     host.innerHTML = '';
     DL.kontroll(host, {
       kysimus: harj.t, yhik: harj.y, kontekst: 'Harjuta', oige: function () { return harj.v; }, rel: harj.rel === undefined ? 0 : harj.rel, abs: harj.abs, koht: harj.koht, vihje: harj.vihje,
+      lahendus: function () { return [harj.vihje, 'Vastus: <b>' + nr(harj.v, harj.koht) + ' ' + harj.y + '</b>']; },
       kuiOige: function () { skoor++; el('harjuta-skoor').textContent = 'Õigeid: ' + skoor; el('harjuta-skoor').className = 'mark hea'; }
     });
   }
@@ -250,30 +257,55 @@ DL.moodul('aku', (function () {
     var y = el('aku-ylesanded');
     K.u = DL.kontroll(y, { kysimus: 'Aku nimipinge', yhik: 'V', koht: 1, rel: 0, abs: 0.06,
       oige: function () { return pakk().U_nim; },
+      lahendus: function () { var k = keemia(); return ['U = S × ühe elemendi nimipinge (' + k.nimi + ' ' + nr(k.nim, 1) + ' V)',
+        o.S + ' × ' + nr(k.nim, 1) + ' V = <b>' + nr(pakk().U_nim, 1) + ' V</b>',
+        'Miks: jadamisi (S) ühendatud elementide pinged liituvad. Rööbiti (P) elemendid pinget ei muuda, ainult mahutavust.']; },
       vihje: function () { return 'U = elementide arv jadamisi × ühe elemendi nimipinge (' + keemia().nimi + ': ' + nr(keemia().nim, 1) + ' V).'; },
       kuiOige: function () { lahti.u = true; joonistaSilt(); } });
     K.e = DL.kontroll(y, { kysimus: 'Energia', yhik: 'Wh', koht: 2, rel: 0.01, abs: 0.02,
       oige: function () { return pakk().E_Wh; },
+      lahendus: function () { var p = pakk(); return ['E = U × Q (U = nimipinge, Q amprit-tundides)', qRida(),
+        nr(p.U_nim, 1) + ' V × ' + ah() + ' = <b>' + nr(p.E_Wh, 2) + ' Wh</b>',
+        'Miks: mahutavus ütleb ainult laengu. Energia arvestab ka pinget: sama mAh suurema pingega aku salvestab rohkem energiat. Sama arv on sildil (Wh).']; },
       vihje: 'E = U × Q. Pinge on nimipinge, mahutavus amprit-tundides (jaga mAh 1000-ga).',
       kuiOige: function () { lahti.e = true; joonistaSilt(); } });
     K.tais = DL.kontroll(y, { kysimus: 'Täis laetud aku pinge', yhik: 'V', koht: 2, rel: 0, abs: 0.06,
       oige: function () { return pakk().U_tais; },
+      lahendus: function () { var k = keemia(); return ['U täis = S × täis elemendi pinge (' + k.nimi + ' ' + nr(k.tais, 2) + ' V)',
+        o.S + ' × ' + nr(k.tais, 2) + ' V = <b>' + nr(pakk().U_tais, 2) + ' V</b>',
+        'Miks: nimipinge ' + nr(k.nim, 1) + ' V on keskmine pinge lennu ajal. Laadija laeb elemendi ' + nr(k.tais, 2) + ' V-ni, seega on täis aku pinge suurem kui sildil.']; },
       vihje: function () { return 'Täis ' + keemia().nimi + ' element on ' + nr(keemia().tais, 2) + ' V.'; } });
     K.imax = DL.kontroll(y, { kysimus: 'Suurim lubatud vool', yhik: 'A', koht: 1, rel: 0.01,
       oige: function () { return pakk().I_max; },
       puudub: 'Kirjuta enne C-arv aku sildilt.',
+      lahendus: function () { return ['I = C-arv × Q (amprit-tundides)', qRida(),
+        o.C + ' × ' + ah() + ' = <b>' + nr(pakk().I_max, 1) + ' A</b>',
+        'Miks: 1C tähendab, et aku tühjeneb tunniga. ' + o.C + 'C lubab ' + o.C + ' korda suuremat voolu. Suurema vooluga aku kuumeneb üle.']; },
       vihje: 'I = C-arv × mahutavus amprit-tundides.' });
     K.aeg = DL.kontroll(el('aku-ylesanne-aeg'), { kysimus: 'Mitu minutit see aku selle vooluga kestab, kui kasutada tohib 80% mahutavusest?', yhik: 'min', koht: 1, rel: 0.02,
       oige: function () { return F.lennuaeg(pakk().Q_mAh, o.vool); },
       lisa: function () { return 'keskmine vool ' + nr(o.vool, 1) + ' A'; },
+      lahendus: function () { return ['t = Q × 0,8 ÷ I × 60', qRida(),
+        ah() + ' × 0,8 ÷ ' + nr(o.vool, 1) + ' A × 60 = <b>' + nr(F.lennuaeg(pakk().Q_mAh, o.vool), 1) + ' min</b>',
+        'Miks: kasutame ainult 80 % akust, sest päris tühjaks lennutamine kahjustab akut. Ah ÷ A annab tunnid, × 60 teeb minutid.']; },
       vihje: 't = Q × 0,8 ÷ I annab aja tundides (Q amprit-tundides). Minutiteks korruta 60-ga.' });
 
     var ky = el('koormus-ylesanded');
     K.r = DL.kontroll(ky, { kysimus: 'Aku sisetakistus', yhik: 'mΩ', koht: 1, rel: 0.05,
       oige: function () { return sisetakistus() * 1000; },
+      lahendus: function () { var n = koormusNait(); return ['R = (U₀ − U) ÷ I',
+        (n.liugurNullis ? 'Liugur on nullis: lase õpilasel anda vool, nt ' + n.I + ' A. ' : 'Liuguri järgi: ') + 'U₀ = ' + nr(n.U0, 2) + ' V (vool 0, aku pinge laetuse liuguri järgi), U = ' + nr(n.U, 2) + ' V voolul ' + n.I + ' A',
+        '(' + nr(n.U0, 2) + ' − ' + nr(n.U, 2) + ') V ÷ ' + n.I + ' A = ' + nr(n.R, 4) + ' Ω = <b>' + nr(n.R * 1000, 1) + ' mΩ</b>',
+        'Näidiku arv on ümardatud, seega võib õpilasel tulla veidi teine vastus. Leht lubab ±5 %.',
+        'Miks: osa pingest kaob aku enda sees. Pinge langus jagatud vooluga on aku sisetakistus (Ohmi seadus R = U ÷ I).']; },
       vihje: 'R = (U₀ − U) ÷ I. Tulemus on oomides; korruta 1000-ga, et saada mΩ.' });
     K.ps = DL.kontroll(ky, { kysimus: function () { return 'Kui suur võimsus muutub aku sees soojuseks, kui vool on ' + soojusVool() + ' A?'; }, yhik: 'W', koht: 1, rel: 0.07,
       oige: function () { var I = soojusVool(); return I * I * sisetakistus(); },
+      lahendus: function () { var I = soojusVool(), R = sisetakistus(); return ['P = I² × R (R oomides)',
+        'R = ' + nr(R * 1000, 1) + ' mΩ = ' + nr(R, 4) + ' Ω (eelmine küsimus)',
+        I + '² × ' + nr(R, 4) + ' Ω = ' + nr(I * I, 0) + ' × ' + nr(R, 4) + ' = <b>' + nr(I * I * R, 1) + ' W</b>',
+        'Kontroll teisiti: pinge langus ' + nr(I * R, 2) + ' V × ' + I + ' A = ' + nr(I * I * R, 1) + ' W.',
+        'Miks: kogu vool läbib aku sisetakistuse. Seal kaduv pinge ei jõua mootoriteni, see muutub soojuseks. Kahekordne vool annab neli korda rohkem soojust.']; },
       vihje: 'P = I² × R (R oomides). Sama tulemuse annab pinge langus × vool.' });
 
     el('harjuta-uus').addEventListener('click', uusYlesanne);

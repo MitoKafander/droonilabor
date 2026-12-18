@@ -239,3 +239,10 @@ body.aruanne-vaade main, body.aruanne-vaade footer, body.aruanne-vaade .sakid { 
 #valik .valjad .rida { min-width: 0; }
 #va-aku { width: 100%; min-width: 0; }
 .va-graafik { max-width: 720px; }
+
+/* Õpetaja vaade: lahenduskäik iga kontrolli all */
+.lahendus { margin-top: 6px; background: var(--hoiatus-hele); border-left: 3px solid var(--hoiatus); border-radius: 6px; padding: 4px 10px; font-size: 0.9rem; }
+.lahendus summary { cursor: pointer; font-weight: 600; color: var(--hoiatus); }
+.lahendus .lk-sisu p { margin: 3px 0; font-variant-numeric: tabular-nums; }
+.lahendus .lk-miks { font-style: italic; color: var(--tekst2); }
+@media print { .lahendus { display: none; } }

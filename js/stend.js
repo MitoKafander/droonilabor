@@ -209,7 +209,10 @@ DL.moodul('stend', (function () {
     var t = DL.teg(), m = F.mootor(100, t);
     function pr(x) { return (x >= 1 ? '+' : '−') + nr(Math.abs(x - 1) * 100, 1) + '%'; }
     k.classList.remove('peida');
-    k.textContent = 'Õpetajale: stend ' + t.nr + ' · tõukejõud ' + pr(t.kF) + ' ja vool ' + pr(t.kI) + ' tootja suhtes · täisgaasil ' + nr(m.F, 0) + ' g ja ' + nr(m.I, 2) + ' A.';
+    var P = m.U * m.I;
+    k.textContent = 'Õpetajale: stend ' + t.nr + ' · tõukejõud ' + pr(t.kF) + ' ja vool ' + pr(t.kI) + ' tootja suhtes · täisgaasil ' + nr(m.F, 0) + ' g ja ' + nr(m.I, 2) + ' A. ' +
+      'Protokolli lahenduskäik: võimsus P = U × I (täisgaasil ' + nr(m.U, 2) + ' V × ' + nr(m.I, 2) + ' A = ' + nr(P, 1) + ' W), tõhusus = tõukejõud ÷ P (' + nr(m.F, 0) + ' g ÷ ' + nr(P, 1) + ' W = ' + nr(m.F / P, 2) + ' g/W). ' +
+      'Õpilane arvutab iga rea oma näitudest; näidud kõiguvad, seega iga õpilase read on veidi erinevad. Tõhusus langeb gaasiga: suure gaasiga tõstab iga vatt vähem.';
   }
 
   /* ---------- käivitus ---------- */

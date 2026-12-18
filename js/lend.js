@@ -239,26 +239,65 @@ DL.moodul('lend', (function () {
     });
 
     var y = el('lend-ylesanded');
+    function ahL() { return DL.nrl(pakk().Q_mAh / 1000) + ' Ah'; }
+    function holj() { return F.holjumine(mass(), DL.teg()); }
+    /* Hõljumisgaas tootja tabelist: millise kahe rea vahele jääb ühe mootori vajalik tõukejõud. */
+    function tabeliKaik() {
+      var t = DL.teg(), T = F.TABEL, m = mass(), Fm = m / 4, Ft = Fm / t.kF, h = holj(), r = [];
+      r.push('Iga mootor kannab neljandiku: ' + nr(m, 0) + ' g ÷ 4 = ' + nr(Fm, 1) + ' g' +
+        (t.nr ? '. Stendi ' + t.nr + ' mootor annab ' + nr(t.kF * 100, 1) + ' % tootja tõukejõust, seega tabelist otsitakse ' + nr(Fm, 1) + ' ÷ ' + nr(t.kF, 3) + ' = ' + nr(Ft, 1) + ' g' : ''));
+      if (Ft < T.F[0]) { r.push('See on alla tabeli esimese rea (20 %: 158 g). Seal leht hindab: gaas = 20 × √(' + nr(Ft, 1) + ' ÷ 158) = <b>' + nr(h.gaas, 1) + ' %</b>'); return r; }
+      for (var i = 1; i < T.gaas.length; i++) {
+        if (Ft <= T.F[i]) {
+          r.push('Tabelis jääb ' + nr(Ft, 1) + ' g ridade ' + T.gaas[i - 1] + ' % (' + T.F[i - 1] + ' g) ja ' + T.gaas[i] + ' % (' + T.F[i] + ' g) vahele: ' +
+            T.gaas[i - 1] + ' + (' + nr(Ft, 1) + ' − ' + T.F[i - 1] + ') ÷ (' + T.F[i] + ' − ' + T.F[i - 1] + ') × 10 = <b>' + nr(h.gaas, 1) + ' %</b>');
+          return r;
+        }
+      }
+      return r;
+    }
     K.raskus = DL.kontroll(y, { kysimus: 'Kui suur raskusjõud droonile mõjub?', yhik: 'N', koht: 2, rel: 0.01,
       oige: function () { return F.raskusjoud(mass()); },
+      lahendus: function () { var m = mass(); return ['F = m × g (m kilogrammides, g = 9,81 m/s²)',
+        nr(m, 0) + ' g = ' + DL.nrl(m / 1000) + ' kg → ' + DL.nrl(m / 1000) + ' × 9,81 = <b>' + nr(F.raskusjoud(m), 2) + ' N</b>',
+        'Miks: Maa tõmbab iga kilogrammi 9,81 njuutoni suuruse jõuga. Droon hõljub, kui tõukejõud on täpselt sama suur.']; },
       vihje: 'F = m × g. Mass kilogrammides, g = 9,81 m/s².' });
     K.tw = DL.kontroll(y, { kysimus: 'Tõukejõu ja kaalu suhe täisgaasil', yhik: '', koht: 2, rel: 0.03,
       oige: function () { return F.toukejouKaaluSuhe(mass(), DL.teg()); },
+      lahendus: function () { var t = DL.teg(), f1 = F.mootor(100, t).F, m = mass(); return ['suhe = 4 × ühe mootori tõukejõud täisgaasil ÷ lennumass',
+        'Ühe mootori tõukejõud täisgaasil: ' + nr(f1, 0) + ' g (tõukejõustendi protokolli 100 % rida, stend ' + t.nr + (t.nr ? '' : ' = tootja tabel') + ')',
+        '4 × ' + nr(f1, 0) + ' = ' + nr(4 * f1, 0) + ' g → ' + nr(4 * f1, 0) + ' ÷ ' + nr(m, 0) + ' = <b>' + nr(F.toukejouKaaluSuhe(m, t), 2) + '</b>',
+        'Miks: suhe ütleb, mitu korda suudaks droon täisgaasil oma kaalu tõsta. Grammid jagatud grammidega, seega ühikut ei ole.']; },
       vihje: 'Loe tõukejõustendilt ühe mootori tõukejõud 100% gaasiga. Neli mootorit kokku ÷ drooni mass.' });
     K.gaas = DL.kontroll(y, { kysimus: 'Hõljumisgaas', yhik: '%', koht: 1, rel: 0, abs: 2,
       oige: function () { var h = F.holjumine(mass(), DL.teg()); return h ? h.gaas : null; },
       puudub: 'Nii raske droon ei hõlju.',
+      lahendus: function () { var m = mass(), mx = F.maxToukejoud(DL.teg());
+        return ['Loetakse näidikult, kui droon püsib paigal (või kerkimise meetodiga: droon maas, Shift + ↑, kuni kerkib). Leht lubab ±2 protsendipunkti.']
+          .concat(tabeliKaik())
+          .concat(['Miks: tõukejõud ei kasva gaasiga ühtlaselt: väikese gaasiga annab mootor vähe tõukejõudu. Seetõttu on hõljumisgaas suurem kui massi ja suurima tõukejõu suhe (' + nr(m, 0) + ' ÷ ' + nr(mx, 0) + ' = ' + nr(m / mx * 100, 0) + ' %).']); },
       vihje: 'Hoia drooni rohelises alas paigal ja loe gaasi näit.' });
     K.vool = DL.kontroll(y, { kysimus: 'Vool kokku hõljumisel', yhik: 'A', koht: 1, rel: 0.08,
       oige: function () { var h = F.holjumine(mass(), DL.teg()); return h ? h.I_kokku : null; },
       puudub: 'Nii raske droon ei hõlju.',
+      lahendus: function () { var h = holj(), t = DL.teg(); return ['Loetakse näidikult „Vool“, kui droon püsib paigal (nelja mootori peale kokku). Leht lubab ±8 %.',
+        'Arvutuse järgi: ' + nr(h.gaas, 1) + ' % gaasil võtab üks mootor ' + nr(h.I_mootor, 2) + ' A (tootja tabeli ridade vahel' + (t.nr ? ', stendi ' + t.nr + ' vool ' + nr(t.kI * 100, 1) + ' % tootja omast' : '') + ')',
+        '4 × ' + nr(h.I_mootor, 2) + ' A = <b>' + nr(h.I_kokku, 1) + ' A</b>',
+        'Miks: kui tavalise ↑-ga liiga palju gaasi anda, läheb vool valeks. Kerkimise meetod (Shift + ↑) annab õige voolu.']; },
       vihje: 'Loe näit „Vool“ siis, kui droon püsib paigal.' });
     K.aeg = DL.kontroll(y, { kysimus: 'Kui kaua droon selle akuga hõljub, kui kasutada tohib 80% mahutavusest?', yhik: 'min', koht: 1, rel: 0.08,
       oige: function () { var h = F.holjumine(mass(), DL.teg()); return h ? F.lennuaeg(pakk().Q_mAh, h.I_kokku) : null; },
       puudub: 'Nii raske droon ei hõlju.',
+      lahendus: function () { var h = holj(); return ['t = Q × 0,8 ÷ I × 60 (I = eelmise küsimuse hõljumisvool)',
+        ahL() + ' × 0,8 ÷ ' + nr(h.I_kokku, 1) + ' A × 60 = <b>' + nr(F.lennuaeg(pakk().Q_mAh, h.I_kokku), 1) + ' min</b>',
+        'Miks: rahulik hõljumine 80 % akuga. Kiirel lennul on vool suurem ja aeg lühem.']; },
       vihje: 't = Q × 0,8 ÷ I × 60. Q on aku mahutavus amprit-tundides, I hõljumisvool.' });
     K.imax = DL.kontroll(y, { kysimus: 'Suurim vool, mida see aku lubab. Kas sellest piisab täisgaasiks?', yhik: 'A', koht: 0, rel: 0.01,
       oige: function () { return pakk().I_max; },
+      lahendus: function () { var p = pakk(), it = 4 * F.mootor(100, DL.teg()).I; return ['I = C-arv × Q (amprit-tundides)',
+        p.C + ' × ' + ahL() + ' = <b>' + nr(p.I_max, 0) + ' A</b>',
+        'Täisgaasil: 4 × ' + nr(it / 4, 2) + ' A = ' + nr(it, 0) + ' A → ' + (p.I_max >= it ? 'sellest akust piisab täisgaasiks.' : 'sellest akust ei piisa täisgaasiks.'),
+        'Miks: aku peab andma kõigi nelja mootori voolu korraga. Kui mootorid tahavad rohkem, kui aku lubab, aku kuumeneb ja pinge langeb.']; },
       vihje: 'I = C-arv × mahutavus amprit-tundides. Võrdle seda nelja mootori vooluga täisgaasil (tõukejõustendilt).' });
 
     vormi(); joonistaDroon(); naita();

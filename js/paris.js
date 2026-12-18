@@ -209,17 +209,28 @@ DL.moodul('paris', (function () {
 
     var y = el('pa-ylesanded');
     var puudu = 'Kirjuta enne kõigi elementide pinged.';
+    function pinged() { return arvud(mustand().pinged).map(function (u) { return nr(Number(u), 2); }); }
+    function lah(q) { return DL.nrl(q / 1000) + ' Ah'; }
     K.kokku = DL.kontroll(y, { kysimus: 'Aku pinge kokku', yhik: 'V', koht: 2, rel: 0, abs: 0.006, kontekst: akuKontekst, puudub: puudu,
       oige: function () { var m = mootmine(); return m ? m.kokku : null; },
+      lahendus: function () { var m = mootmine(); return ['U = U₁ + U₂ + … (kõik elemendid)', pinged().join(' + ') + ' = <b>' + nr(m.kokku, 2) + ' V</b>',
+        'Miks: aku elemendid on jadamisi, nende pinged liituvad.']; },
       vihje: 'Liida kõigi elementide pinged kokku.' });
     K.kesk = DL.kontroll(y, { kysimus: 'Keskmine elemendi pinge', yhik: 'V', koht: 2, rel: 0, abs: 0.006, kontekst: akuKontekst, puudub: puudu,
       oige: function () { var m = mootmine(); return m ? m.keskmine : null; },
+      lahendus: function () { var m = mootmine(); return ['U kesk = U kokku ÷ elementide arv', nr(m.kokku, 2) + ' V ÷ ' + m.n + ' = <b>' + nr(m.keskmine, 2) + ' V</b>',
+        'Miks: ühe elemendi pinge järgi saab aku seisu võrrelda lehe 1 skaalaga (täis, hoiupinge, tühi), sõltumata sellest, mitu elementi akus on.']; },
       vihje: 'Jaga aku pinge kokku elementide arvuga.' });
     K.vahe = DL.kontroll(y, { kysimus: 'Suurim vahe elementide vahel', yhik: 'mV', koht: 0, rel: 0, abs: 0.6, kontekst: akuKontekst, puudub: puudu,
       oige: function () { var m = mootmine(); return m ? m.vahe_mV : null; },
+      lahendus: function () { var m = mootmine(); return ['vahe = (suurim − väikseim) × 1000', '(' + nr(m.max, 2) + ' − ' + nr(m.min, 2) + ') V × 1000 = <b>' + nr(m.vahe_mV, 0) + ' mV</b>',
+        'Miks: elemendid peaksid olema sama pingega. Suur vahe tähendab, et aku on balansseerimata või üks element on nõrk. Laadija balansijuhe ühtlustab elemente.']; },
       vihje: 'Suurim pinge miinus väikseim, siis korda 1000.' });
     K.puudu = DL.kontroll(y, { kysimus: 'Mitu volti puudub akul täis laadimisest?', yhik: 'V', koht: 2, rel: 0, abs: 0.012, kontekst: akuKontekst, puudub: puudu,
       oige: function () { var m = mootmine(), a = aku(); return m ? a.S * F.KEEMIA[a.keemia].tais - m.kokku : null; },
+      lahendus: function () { var m = mootmine(), a = aku(), t = F.KEEMIA[a.keemia].tais; return ['puudu = S × täis elemendi pinge − U kokku',
+        a.S + ' × ' + nr(t, 2) + ' V − ' + nr(m.kokku, 2) + ' V = ' + nr(a.S * t, 2) + ' − ' + nr(m.kokku, 2) + ' = <b>' + nr(a.S * t - m.kokku, 2) + ' V</b>',
+        'Miks: täis ' + F.KEEMIA[a.keemia].nimi + ' element on ' + nr(t, 2) + ' V. Täis aku pinge on elementide arv × ' + nr(t, 2) + ' V.']; },
       vihje: 'Täis element: LiPo ja Li-ion 4,20 V, LiHV 4,35 V. Korruta elementide arvuga.' });
 
     var lv = el('pa-lend');
@@ -234,18 +245,31 @@ DL.moodul('paris', (function () {
     W.juurde = DL.kontroll(ly, { kysimus: 'Mitu protsenti mahutavusest laeti enne lendu juurde?', yhik: '%', koht: 0, rel: 0, abs: 0.6, kontekst: lennuKontekst,
       oige: function () { var L = lend(), c = mahutavus(L), q = lArv(L.juurde); return c === null || q === null ? null : q / c * 100; },
       puudub: function () { return mahutavus(lend()) === null ? 'Kirjuta enne aku mahutavus.' : 'Kirjuta enne, mitu mAh laeti enne lendu juurde.'; },
+      lahendus: function () { var L = lend(), c = mahutavus(L), q = lArv(L.juurde); return ['% = juurde laetud mAh ÷ mahutavus × 100',
+        nr(q, 0) + ' ÷ ' + nr(c, 0) + ' × 100 = <b>' + nr(q / c * 100, 0) + ' %</b>',
+        'Miks: näitab, kui palju akust oli enne lendu puudu. Ideaalis alustatakse täis akuga (0 %).']; },
       vihje: 'Juurde laetud mAh ÷ aku mahutavus × 100.' });
     W.vool = DL.kontroll(ly, { kysimus: 'Keskmine vool lennul', yhik: 'A', koht: 2, rel: 0.02, kontekst: lennuKontekst,
       oige: function () { return vool(lend()); },
       puudub: function () { return sekundid(lend()) === null ? 'Kirjuta enne lennuaeg.' : 'Kirjuta enne, mitu mAh laeti pärast lendu tagasi.'; },
+      lahendus: function () { var L = lend(), q = lArv(L.tagasi), t = sekundid(L); return ['I = Q ÷ t (Q amprit-tundides, t tundides)',
+        'Q = ' + nr(q, 0) + ' mAh = ' + lah(q) + ' · t = ' + nr(t, 0) + ' s = ' + nr(t, 0) + ' ÷ 3600 = ' + nr(t / 3600, 4) + ' h',
+        lah(q) + ' ÷ ' + nr(t / 3600, 4) + ' h = <b>' + nr(vool(L), 2) + ' A</b>',
+        'Miks: pärast lendu akusse tagasi laetud mAh = lennul kulunud laeng. Laeng jagatud ajaga on keskmine vool.']; },
       vihje: 'I = Q ÷ t. Q ampertundides (mAh ÷ 1000), aeg tundides (sekundid ÷ 3600).' });
     W.kasutas = DL.kontroll(ly, { kysimus: 'Mitu protsenti mahutavusest lend ära kasutas?', yhik: '%', koht: 0, rel: 0, abs: 0.6, kontekst: lennuKontekst,
       oige: function () { var L = lend(), c = mahutavus(L), q = lArv(L.tagasi); return c === null || q === null ? null : q / c * 100; },
       puudub: function () { return mahutavus(lend()) === null ? 'Kirjuta enne aku mahutavus.' : 'Kirjuta enne, mitu mAh laeti pärast lendu tagasi.'; },
+      lahendus: function () { var L = lend(), c = mahutavus(L), q = lArv(L.tagasi); return ['% = tagasi laetud mAh ÷ mahutavus × 100',
+        nr(q, 0) + ' ÷ ' + nr(c, 0) + ' × 100 = <b>' + nr(q / c * 100, 0) + ' %</b>',
+        'Miks: nii palju akust lend ära kasutas. Üle 80 % kasutamine kulutab akut ja pinge langeb lõpus kiiresti.']; },
       vihje: 'Tagasi laetud mAh ÷ aku mahutavus × 100.' });
     W.aeg = DL.kontroll(ly, { kysimus: 'Lennuaeg valemiga: 80 % akust ja mõõdetud vool', yhik: 'min', koht: 1, rel: 0.02, kontekst: lennuKontekst,
       oige: function () { var L = lend(), c = mahutavus(L), I = vool(L); return c === null || !(I > 0) ? null : F.lennuaeg(c, I); },
       puudub: function () { var L = lend(); return mahutavus(L) === null ? 'Kirjuta enne aku mahutavus.' : (sekundid(L) === null ? 'Kirjuta enne lennuaeg.' : 'Kirjuta enne, mitu mAh laeti pärast lendu tagasi.'); },
+      lahendus: function () { var L = lend(), c = mahutavus(L), I = vool(L); return ['t = Q × 0,8 ÷ I × 60 (I = eelmise küsimuse keskmine vool)',
+        lah(c) + ' × 0,8 ÷ ' + nr(I, 2) + ' A × 60 = <b>' + nr(F.lennuaeg(c, I), 1) + ' min</b>',
+        'Miks: sama valem nagu lehel 1, aga vool on päris lennult mõõdetud. Võrdle mõõdetud lennuajaga: kui lend lõppes varem, langes pinge koormuse all piirini enne, kui 80 % akust oli kasutatud.']; },
       vihje: 't = Q × 0,8 ÷ I, siis tundidest minutiteks × 60.' });
 
     joonistaKeemia();

@@ -179,9 +179,16 @@ DL.moodul('tasakaal', (function () {
     var y = el('tk-ylesanded');
     K.x = DL.kontroll(y, { kysimus: 'Raskuskeskme asukoht (ette +, taha −)', yhik: 'mm', koht: 1, rel: 0.03, abs: 1,
       oige: function () { return arvuta().x; },
+      lahendus: function () { var r = arvuta(), sm = o.aku * o.akux + o.koorem * o.koormx; return ['x = (m₁ × x₁ + m₂ × x₂ + m₃ × x₃) ÷ (m₁ + m₂ + m₃)',
+        '(' + nr(o.kere, 0) + ' × 0 + ' + nr(o.aku, 0) + ' × ' + nr(o.akux, 0) + ' + ' + nr(o.koorem, 0) + ' × ' + nr(o.koormx, 0) + ') ÷ ' + nr(r.m, 0) + ' = ' + nr(sm, 0) + ' ÷ ' + nr(r.m, 0) + ' = <b>' + nr(r.x, 1) + ' mm</b>',
+        'Miks: raskuskese on massiga kaalutud keskmine asukoht. Raske osa tõmbab seda enda poole. Kere on keskel (x = 0), seega selle korrutis on null. Jagada tuleb kogumassiga, mitte ainult aku ja koorma massiga.']; },
       vihje: 'x = (m₁ · x₁ + m₂ · x₂ + m₃ · x₃) ÷ kogumass. Kere on keskel, seega selle x = 0.' });
     K.ees = DL.kontroll(y, { kysimus: 'Kui palju peab eesmine mootoripaar kokku tõstma, et droon hõljuks otse?', yhik: 'g', koht: 0, rel: 0.02, abs: 2,
       oige: function () { return arvuta().ees; },
+      lahendus: function () { var r = arvuta(); return ['F ees = m × (½ + x ÷ (2 × a)), a = mootorite kaugus keskelt',
+        nr(r.m, 0) + ' × (0,5 + ' + nr(r.x, 2) + ' ÷ (2 × ' + nr(o.a, 0) + ')) = ' + nr(r.m, 0) + ' × ' + nr(0.5 + r.x / (2 * o.a), 4) + ' = <b>' + nr(r.ees, 0) + ' g</b>',
+        'Tagumine paar: ' + nr(r.m, 0) + ' − ' + nr(r.ees, 0) + ' = ' + nr(r.taga, 0) + ' g. Raskuskese keskel → kumbki ' + nr(r.m / 2, 0) + ' g.',
+        'Miks: mootoripaarid on nagu kiige otsad. Raskuskeskmele lähemal olev paar peab kandma rohkem. Kasuta a = ' + nr(o.a, 0) + ' mm (keskelt), mitte mootorite vahet.']; },
       vihje: 'F_ees = m × (½ + x ÷ (2 · a)), kus x on raskuskeskme asukoht ja a mootorite kaugus keskelt. Ees ja taga kokku tõstavad kogu massi.' });
     vormi(); joonista();
   }

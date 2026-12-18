@@ -54,8 +54,15 @@ var DL = (function () {
     salvesta();
   }
 
+  /* Arv ilma lõpunullideta (0,720 → 0,72; 8,000 → 8): lahenduskäikude jaoks. */
+  function nrl(x, koht) {
+    var s = nr(x, koht === undefined ? 3 : koht);
+    return s.indexOf(',') >= 0 ? s.replace(/0+$/, '').replace(/,$/, '') : s;
+  }
+
   /* Kontrollitav vastus. o = { kysimus, yhik, oige(): arv | null, rel, abs, koht, vihje, puudub, kuiOige,
-     kontekst (aruande rühm; vaikimisi lehe kontekst()), lisa (aruandes küsimuse järel sulgudes) } */
+     kontekst (aruande rühm; vaikimisi lehe kontekst()), lisa (aruandes küsimuse järel sulgudes),
+     lahendus(): [read] – ainult õpetaja vaates: valem, käik praeguste arvudega ja „Miks“ (rida „Miks: …“ läheb kursiivi) } */
   function kontroll(host, o) {
     var k = document.createElement('div');
     k.className = 'kontroll';
@@ -64,7 +71,8 @@ var DL = (function () {
       '<div class="rida"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Vastus">' +
       '<span class="yhik"></span><button type="button" class="nupp vaike">Kontrolli</button>' +
       '<span class="tulemus" aria-live="polite"></span><span class="opetaja peida"></span></div>' +
-      '<div class="vihje peida"></div>';
+      '<div class="vihje peida"></div>' +
+      (opetaja && o.lahendus ? '<details class="lahendus"><summary>Lahenduskäik</summary><div class="lk-sisu"></div></details>' : '');
     host.appendChild(k);
     var kys = k.querySelector('.kysimus'), sis = k.querySelector('input'), tul = k.querySelector('.tulemus');
     var vih = k.querySelector('.vihje'), opt = k.querySelector('.opetaja');
@@ -73,12 +81,27 @@ var DL = (function () {
     var leheEl = host.closest ? host.closest('section.leht') : null, leht = leheEl ? leheEl.id : '';
 
     function tekst(v) { return typeof v === 'function' ? v() : v; }
+    var lk = k.querySelector('.lahendus');
+    function lahendus() {
+      if (!lk) return;
+      var sisu = lk.querySelector('.lk-sisu'), read;
+      try {
+        var oige = o.oige();
+        read = oige === null || !isFinite(oige) ? [tekst(o.puudub) || 'Andmeid on puudu.'] : o.lahendus();
+      } catch (e) { read = ['Lahenduskäiku ei saanud praeguste andmetega arvutada.']; }
+      sisu.innerHTML = (read || []).map(function (r) {
+        var m = /^Miks: /.test(r);
+        return '<p' + (m ? ' class="lk-miks"' : '') + '>' + r + '</p>';
+      }).join('');
+    }
+    if (lk) lk.addEventListener('toggle', function () { if (lk.open) lahendus(); });
     function varskenda() {
       kys.textContent = tekst(o.kysimus) || '';
       if (opetaja) {
         var oige = o.oige();
         opt.classList.remove('peida');
         opt.textContent = 'õige: ' + (oige === null || !isFinite(oige) ? '–' : nr(oige, o.koht === undefined ? 2 : o.koht));
+        lahendus();
       }
     }
     function kontStr() { return o.kontekst !== undefined ? tekst(o.kontekst) : (moodulid[leht] && moodulid[leht].kontekst ? moodulid[leht].kontekst() : ''); }
@@ -197,7 +220,7 @@ var DL = (function () {
 
   var api = {
     olek: olek, salvesta: salvesta, el: el, nr: nr, loe: loe, teg: teg, gauss: gauss, juhuslik: juhuslik,
-    kontroll: kontroll, kopeeri: kopeeri, moodul: moodul, kaivita: kaivita, naitaLehte: naitaLehte,
+    nrl: nrl, kontroll: kontroll, kopeeri: kopeeri, moodul: moodul, kaivita: kaivita, naitaLehte: naitaLehte,
     opetaja: opetaja, aktiivne: function () { return aktiivne; }
   };
   return api;
