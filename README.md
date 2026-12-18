@@ -28,8 +28,15 @@ annab leht vihje.
 
 Päises on nupp **Minu vastused (PDF)**. See näitab ühel lehel kõiki kontrollitud vastuseid (iga aku
 oma eraldi), tõukejõustendi mõõteprotokolli, kaalumistabelit ning päris akude pingeid ja lennukatseid. Kirjuta nimi ja vajuta
-**Salvesta PDF-ina**: avaneb printimise aken, kus vali „Salvesta PDF-ina“ (Windowsis ka
-„Microsoft Print to PDF“). PDF-i saab Teamsi üles laadida.
+**Salvesta PDF-ina**: avaneb printimise aken, kus vali sihtkohaks „Salvesta PDF-ina“. PDF-i saab Teamsi üles laadida.
+
+**Vali printimise aknas sihtkohaks „Salvesta PDF-ina“**, mitte „Microsoft Print to PDF“ ega muud
+printerit: siis jääb PDF-i tekst valitavaks ja selle saab laborisse tagasi laadida.
+
+**Vastused tagasi PDF-ist:** kui kooliarvuti kustutas brauseri andmed, ava **Minu vastused (PDF)** →
+**Laadi varem salvestatud PDF** (või klõpsa PDF-is lingil „Taasta vastused laboris“). Vastused,
+mõõteprotokoll ja kaalumine tulevad tagasi; selle brauseri andmeid ei kustutata, PDF-i omad
+liidetakse juurde. Töötab PDF-idega, mis on tehtud alates 18.12.2026.
 
 Vastus salvestub, kui vajutad **Kontrolli**. Kui valid teise aku ja tuled tagasi või laed lehe
 uuesti, ilmuvad õiged vastused lahtritesse tagasi.

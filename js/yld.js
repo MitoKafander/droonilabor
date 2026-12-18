@@ -166,6 +166,7 @@ var DL = (function () {
     k.querySelector('button').addEventListener('click', hinda);
     sis.addEventListener('keydown', function (e) { if (e.key === 'Enter') hinda(); });
     varskenda();
+    taasta();      // lehe laadimisel (ka pärast PDF-i importi) tulevad varasemad õiged vastused kohe lahtritesse
     return { nulli: nulli, varskenda: varskenda, hinda: hinda, el: k, sisend: sis };
   }
 
@@ -179,6 +180,94 @@ var DL = (function () {
       try { document.execCommand('copy') ? ok() : viga(); } catch (e) { viga(e); }
       document.body.removeChild(t);
     });
+  }
+
+  /* ---------- Vastused PDF-ist tagasi ----------
+     Aruande PDF-is on link …#taasta=<kood>, kus kood = kogu olek (JSON) → deflate → base64url.
+     Lingile klõpsamine või PDF-i laadimine („Laadi PDF“) toob vastused, mõõteprotokolli ja kaalumise tagasi.
+     Kood töötab ainult siis, kui PDF tehti sihtkohaga „Salvesta PDF-ina“ (siis jääb link alles). */
+  function b64u(b) {
+    var s = '';
+    for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function ub64u(t) {
+    t = t.replace(/-/g, '+').replace(/_/g, '/');
+    while (t.length % 4) t += '=';
+    var s = atob(t), b = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  function voog(b, Klass) {
+    return new Response(new Blob([b]).stream().pipeThrough(new Klass('deflate-raw'))).arrayBuffer().then(function (x) { return new Uint8Array(x); });
+  }
+  function taastekood() {
+    var json = new TextEncoder().encode(JSON.stringify(olek));
+    if (typeof CompressionStream === 'undefined') return Promise.resolve('j' + b64u(json));
+    return voog(json, CompressionStream).then(function (z) { return 'z' + b64u(z); });
+  }
+  function loeTaastekood(kood) {
+    return Promise.resolve().then(function () {
+      var b = ub64u(kood.slice(1));
+      return kood.charAt(0) === 'z' ? voog(b, DecompressionStream) : b;
+    }).then(function (u) {
+      var x = JSON.parse(new TextDecoder().decode(u));
+      if (!x || typeof x !== 'object' || Array.isArray(x)) throw new Error('vale kood');
+      return x;
+    });
+  }
+  var KOODI_MUSTER = /#taasta=([zj][A-Za-z0-9_-]{8,})/;
+  /* Imporditud olek liidetakse siinsele, midagi ei kirjutata üle:
+     – vastuste logi liidetakse (kordused välja);
+     – mõõtmised (tõukejõustendi protokoll, kaalumine, päris akud) tulevad PDF-ist, kui siin on need tühjad;
+     – lehe 7 võrdlustabeli read liidetakse;
+     – seaded (stendi number, nimi, lehtede valikud) tulevad PDF-ist, kui siin brauseris vastuseid veel pole.
+     Kirjutab otse salvestusse: leht laetakse pärast uuesti. */
+  function taidetud(v) {          // kas objektis/massiivis on mõni kasutaja kirjutatud väärtus
+    if (v === null || v === undefined) return false;
+    if (Array.isArray(v)) return v.some(taidetud);
+    if (typeof v === 'object') return Object.keys(v).some(function (k) { return taidetud(v[k]); });
+    return String(v).trim() !== '';
+  }
+  function mootmisedTyhjad(k, v) {
+    if (!v) return true;
+    if (k === 'stendileht') return !(v.read && v.read.length);
+    if (k === 'whoopkaal') return !taidetud(v.k);
+    if (k === 'mass') return !(v.read || []).some(function (r) { return taidetud(r.kaalutud); });
+    if (k === 'paris') return !(v.pinged && v.pinged.length) && !Object.keys(v.lennud || {}).some(function (n) {
+      var L = v.lennud[n]; return taidetud([L.juurde, L.min, L.s, L.tagasi]); });
+    return false;
+  }
+  function impordi(uus) {
+    var x = JSON.parse(JSON.stringify(olek)), vanaLogi = Array.isArray(olek.logi) ? olek.logi : [];
+    var varske = !vanaLogi.length;
+    Object.keys(uus).forEach(function (k) {
+      if (k === 'logi') return;
+      if (x[k] === undefined) x[k] = uus[k];
+      else if (k === 'stendileht' || k === 'whoopkaal' || k === 'mass' || k === 'paris') { if (mootmisedTyhjad(k, x[k])) x[k] = uus[k]; }
+      else if (k === 'valik' && uus.valik && uus.valik.read) {
+        x.valik.read = x.valik.read || {};
+        Object.keys(uus.valik.read).forEach(function (r) { if (!x.valik.read[r]) x.valik.read[r] = uus.valik.read[r]; });
+        if (varske) Object.keys(uus.valik).forEach(function (r) { if (r !== 'read') x.valik[r] = uus.valik[r]; });
+      }
+      else if (varske) x[k] = uus[k];
+    });
+    var nahtud = {}, logi = [];
+    vanaLogi.concat(Array.isArray(uus.logi) ? uus.logi : []).forEach(function (r) {
+      var v = [r.t, r.leht, r.kont, r.k, r.v].join('|');
+      if (!nahtud[v]) { nahtud[v] = 1; logi.push(r); }
+    });
+    logi.sort(function (a, b) { return a.t - b.t; });
+    x.logi = logi.length > LOGI_MAX ? logi.slice(logi.length - LOGI_MAX) : logi;
+    localStorage.setItem(VOTI, JSON.stringify(x));
+    var n = x.logi.length - vanaLogi.length;
+    try { sessionStorage.setItem('droonilabor.taastatud', String(n)); } catch (e) { /* ei loe */ }
+    return n;
+  }
+  /* Kui siin on juba vastuseid, küsi enne. true = jätka. */
+  function kinnitaImport() {
+    var siin = Array.isArray(olek.logi) ? olek.logi.length : 0;
+    return !siin || window.confirm('Selles brauseris on juba ' + siin + ' kontrollitud vastust. Lisan PDF-i vastused juurde: siinsed jäävad alles, mitte midagi ei kustutata. Jätkan?');
   }
 
   function moodul(nimi, m) { moodulid[nimi] = m; jarjekord.push(nimi); api[nimi] = m; }
@@ -199,6 +288,22 @@ var DL = (function () {
   }
 
   function kaivita() {
+    var km = KOODI_MUSTER.exec(location.hash);
+    if (km) {     // PDF-i link: taasta ja lae leht uuesti ilma koodita
+      loeTaastekood(km[1]).then(function (uus) { if (kinnitaImport()) impordi(uus); }, function () {
+        try { sessionStorage.setItem('droonilabor.taastatud', 'viga'); } catch (e) { /* ei loe */ }
+      }).then(function () { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]pdf=1\b/, '').replace(/^&/, '?')); location.reload(); });
+      return;
+    }
+    var tt = null;
+    try { tt = sessionStorage.getItem('droonilabor.taastatud'); sessionStorage.removeItem('droonilabor.taastatud'); } catch (e) { /* ei loe */ }
+    if (tt !== null) {
+      var t = document.createElement('div');
+      t.className = 'teade ' + (tt === 'viga' ? 'viga' : 'hea') + ' taaste-teade';
+      t.setAttribute('role', 'status');
+      t.textContent = tt === 'viga' ? 'Vastuseid ei õnnestunud taastada: link või PDF on vigane.' : '✓ PDF-ist lisati ' + tt + ' kontrollitud vastust (ja mõõtmised, kui siin neid veel polnud). Ava „Minu vastused (PDF)“, et neid näha.';
+      document.querySelector('main').insertBefore(t, document.querySelector('main').firstChild);
+    }
     var sn = el('stend-nr');
     sn.value = olek.stend || 0;
     sn.addEventListener('change', function () {
@@ -220,7 +325,8 @@ var DL = (function () {
 
   var api = {
     olek: olek, salvesta: salvesta, el: el, nr: nr, loe: loe, teg: teg, gauss: gauss, juhuslik: juhuslik,
-    nrl: nrl, kontroll: kontroll, kopeeri: kopeeri, moodul: moodul, kaivita: kaivita, naitaLehte: naitaLehte,
+    nrl: nrl, kontroll: kontroll, kopeeri: kopeeri, taastekood: taastekood, loeTaastekood: loeTaastekood,
+    impordi: impordi, kinnitaImport: kinnitaImport, KOODI_MUSTER: KOODI_MUSTER, moodul: moodul, kaivita: kaivita, naitaLehte: naitaLehte,
     opetaja: opetaja, aktiivne: function () { return aktiivne; }
   };
   return api;

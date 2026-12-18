@@ -146,9 +146,21 @@
       '<div><dt>Stend nr</dt><dd>' + (DL.olek.stend || 0) + '</dd></div>' +
       '<div><dt>Kuupäev</dt><dd>' + kuupaev(Date.now(), true) + '</dd></div>' +
       '<div><dt>Kontrollitud</dt><dd>' + kokku + ' vastust, neist õigeid ' + oigeid + '</dd></div></dl>' +
-      (keha || '<p class="teade">Sul ei ole veel ühtegi kontrollitud vastust. Kirjuta laboris vastus ja vajuta „Kontrolli“.</p>') +
+      (keha || '<p class="teade">Sul ei ole veel ühtegi kontrollitud vastust. Kirjuta laboris vastus ja vajuta „Kontrolli“. ' +
+        'Kui tegid töö varem ja salvestasid PDF-i, too vastused tagasi nupuga „Laadi varem salvestatud PDF“.</p>') +
       '<p class="ar-markus">Iga küsimuse juures on sinu õige vastus; kui õiget ei olnud, siis viimane katse. ' +
-      'Vastused on salvestatud ainult selles brauseris. mitokafander.github.io/droonilabor</p>';
+      'Vastused on salvestatud ainult selles brauseris. mitokafander.github.io/droonilabor</p>' +
+      '<p class="ar-markus">Kui brauser kustutab sinu vastused, saad need tagasi: laadi see PDF laboris („Minu vastused (PDF)“ → „Laadi varem salvestatud PDF“) ' +
+      'või klõpsa PDF-is lingil <a id="ar-taasta" href="' + baas() + '">Taasta vastused laboris</a>.</p>';
+    taasteLink();
+  }
+  function baas() { return location.origin + location.pathname; }
+  /* Taastekood läheb lingi aadressi: nii on see PDF-i failis alles ja selle saab laborisse tagasi laadida. */
+  function taasteLink() {
+    return DL.taastekood().then(function (k) {
+      var a = el('ar-taasta');
+      if (a) a.href = baas() + '?pdf=1#taasta=' + k;   // ?pdf=1: teine aadress kui praegune leht, muidu teeb Chrome PDF-i sisese viite ja kood kaob
+    }, function () { /* vana brauser: link jääb ilma koodita */ });
   }
 
   function ava() {
@@ -177,8 +189,31 @@
     if (!nimi) { el('aruanne-nimi').focus(); el('aruanne-teade').textContent = 'Kirjuta enne nimi.'; return; }
     el('aruanne-teade').textContent = '';
     koosta();
-    document.title = 'Droonilabor - ' + nimi + ' - ' + kuupaev(Date.now(), false);   // PDF-i failinimi
-    window.print();
+    taasteLink().then(function () {                 // oota, kuni taastekood on lingis, siis prindi
+      document.title = 'Droonilabor - ' + nimi + ' - ' + kuupaev(Date.now(), false);   // PDF-i failinimi
+      window.print();
+    });
+  });
+  el('aruanne-laadi').addEventListener('change', function () {
+    var f = this.files && this.files[0], teade = el('aruanne-teade');
+    this.value = '';
+    if (!f) return;
+    teade.textContent = '';
+    f.arrayBuffer().then(function (buf) {
+      var b = new Uint8Array(buf), s = '';
+      for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+      var m = DL.KOODI_MUSTER.exec(s);
+      if (!m) throw new Error('kood puudub');
+      return DL.loeTaastekood(m[1]);
+    }).then(function (uus) {
+      if (!DL.kinnitaImport()) return;
+      DL.impordi(uus);
+      location.reload();
+    }).catch(function (e) {
+      teade.textContent = e && e.message === 'kood puudub'
+        ? 'Selles PDF-is ei ole taastekoodi. Laadida saab PDF-i, mis on tehtud siin nupuga „Salvesta PDF-ina“ ja printimise aknas sihtkohaga „Salvesta PDF-ina“ (alates 18.12.2026).'
+        : 'PDF-i ei õnnestunud lugeda.';
+    });
   });
   window.addEventListener('afterprint', function () { document.title = vanaPealkiri; });
   el('aruanne-kustuta').addEventListener('click', function () {
